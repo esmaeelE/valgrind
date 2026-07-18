@@ -1,0 +1,10 @@
+[book]
+title = "Valgrind: A Practical Guide"
+authors = ["Paul Floyd"]
+description = "A six-part guide to Valgrind: memcheck, cachegrind/callgrind, massif, helgrind and DRD."
+language = "en"
+src = "src"
+
+[output.html]
+default-theme = "light"
+git-repository-url = ""
