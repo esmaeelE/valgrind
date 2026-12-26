@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="600" viewBox="0 0 860 600" font-family="Helvetica, Arial, sans-serif">
+  <rect width="860" height="600" fill="#ffffff"/>
+  <text x="430" y="46" text-anchor="middle" font-size="24" font-weight="bold" fill="#1f2d3d">What Memcheck detects</text>
+
+  <!-- row 1 -->
+  <g>
+    <rect x="40" y="90" width="240" height="190" rx="10" fill="#eef3fa" stroke="#4a6fa5" stroke-width="2"/>
+    <circle cx="70" cy="126" r="16" fill="#4a6fa5"/>
+    <text x="70" y="132" text-anchor="middle" font-size="16" font-weight="bold" fill="#ffffff">1</text>
+    <text x="96" y="132" font-size="16" font-weight="bold" fill="#1f2d3d">Invalid read/write</text>
+    <text x="60" y="176" font-size="14" fill="#3d4f63">access outside any valid</text>
+    <text x="60" y="198" font-size="14" fill="#3d4f63">address, e.g. past the end</text>
+    <text x="60" y="220" font-size="14" fill="#3d4f63">of an array</text>
+  </g>
+  <g>
+    <rect x="310" y="90" width="240" height="190" rx="10" fill="#eef3fa" stroke="#4a6fa5" stroke-width="2"/>
+    <circle cx="340" cy="126" r="16" fill="#4a6fa5"/>
+    <text x="340" y="132" text-anchor="middle" font-size="16" font-weight="bold" fill="#ffffff">2</text>
+    <text x="366" y="132" font-size="16" font-weight="bold" fill="#1f2d3d">Uninitialised value</text>
+    <text x="330" y="176" font-size="14" fill="#3d4f63">reading memory before</text>
+    <text x="330" y="198" font-size="14" fill="#3d4f63">anything was written</text>
+    <text x="330" y="220" font-size="14" fill="#3d4f63">to it</text>
+  </g>
+  <g>
+    <rect x="580" y="90" width="240" height="190" rx="10" fill="#eef3fa" stroke="#4a6fa5" stroke-width="2"/>
+    <circle cx="610" cy="126" r="16" fill="#4a6fa5"/>
+    <text x="610" y="132" text-anchor="middle" font-size="16" font-weight="bold" fill="#ffffff">3</text>
+    <text x="636" y="132" font-size="16" font-weight="bold" fill="#1f2d3d">Bad syscall params</text>
+    <text x="600" y="176" font-size="14" fill="#3d4f63">e.g. write() with a buffer</text>
+    <text x="600" y="198" font-size="14" fill="#3d4f63">containing uninitialised</text>
+    <text x="600" y="220" font-size="14" fill="#3d4f63">bytes</text>
+  </g>
+
+  <!-- row 2 -->
+  <g>
+    <rect x="40" y="320" width="240" height="190" rx="10" fill="#eef3fa" stroke="#4a6fa5" stroke-width="2"/>
+    <circle cx="70" cy="356" r="16" fill="#4a6fa5"/>
+    <text x="70" y="362" text-anchor="middle" font-size="16" font-weight="bold" fill="#ffffff">4</text>
+    <text x="96" y="362" font-size="16" font-weight="bold" fill="#1f2d3d">Illegal frees</text>
+    <text x="60" y="406" font-size="14" fill="#3d4f63">free/delete of the wrong</text>
+    <text x="60" y="428" font-size="14" fill="#3d4f63">address, or mismatched</text>
+    <text x="60" y="450" font-size="14" fill="#3d4f63">array / scalar delete</text>
+  </g>
+  <g>
+    <rect x="310" y="320" width="240" height="190" rx="10" fill="#eef3fa" stroke="#4a6fa5" stroke-width="2"/>
+    <circle cx="340" cy="356" r="16" fill="#4a6fa5"/>
+    <text x="340" y="362" text-anchor="middle" font-size="16" font-weight="bold" fill="#ffffff">5</text>
+    <text x="366" y="362" font-size="16" font-weight="bold" fill="#1f2d3d">Overlap</text>
+    <text x="330" y="406" font-size="14" fill="#3d4f63">source and destination</text>
+    <text x="330" y="428" font-size="14" fill="#3d4f63">of strcpy/memcpy overlap</text>
+    <text x="330" y="450" font-size="14" fill="#3d4f63">(use memmove)</text>
+  </g>
+  <g>
+    <rect x="580" y="320" width="240" height="190" rx="10" fill="#eef3fa" stroke="#4a6fa5" stroke-width="2"/>
+    <circle cx="610" cy="356" r="16" fill="#4a6fa5"/>
+    <text x="610" y="362" text-anchor="middle" font-size="16" font-weight="bold" fill="#ffffff">6</text>
+    <text x="636" y="362" font-size="16" font-weight="bold" fill="#1f2d3d">Memory leaks</text>
+    <text x="600" y="406" font-size="14" fill="#3d4f63">definite, possible and</text>
+    <text x="600" y="428" font-size="14" fill="#3d4f63">still-reachable heap</text>
+    <text x="600" y="450" font-size="14" fill="#3d4f63">blocks</text>
+  </g>
+
+  <text x="430" y="560" text-anchor="middle" font-size="14" fill="#5b6b7f">All six can cause incorrect behaviour or crashes</text>
+</svg>

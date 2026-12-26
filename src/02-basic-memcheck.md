@@ -13,7 +13,13 @@ Memcheck detects the following kinds of errors
 5. Source/destination overlap
 6. Memory leaks
 
-Some other memory checking tools have snappier TLA names for the errors that they detect. Some people would like to be able to prioritize the types of errors. I’d say that in general all of these errors can cause either incorrect operation of an application or crashes. Generally the 1st and 4th items on the list are the most likely causes of crashes, but don’t take that as advice to neglect the other four types.
+Some other memory checking tools have snappier TLA names for the errors that they detect. Some people would like to be able to prioritize the types of errors. I’d say that in general all of these errors can cause either incorrect operation of an application or crashes. Generally the 1st and 4th items on the list are the most likely causes of crashes, but don’t take that as advice to neglect the other four types. Figure 1 summarises the six error types.
+
+<figure class="figure">
+<img src="images/02-basic-memcheck-1.svg" alt="Grid of six boxes listing memcheck's error types: invalid read/write, uninitialised value, bad syscall parameters, illegal frees, source and destination overlap, and memory leaks.">
+<figcaption><span class="fig-title">Figure 1: What memcheck detects</span>
+The six classes of error that memcheck can report at run time, with a short example of each.</figcaption>
+</figure>
 
 ## General advice
 
@@ -48,7 +54,7 @@ int main()
 
 *Listing 1*
 
-Compiling this and running it under memcheck will generate the output shown in Figure 1.
+Compiling this and running it under memcheck will generate the output shown in Figure 2.
 
 ```
 ==85258== Invalid read of size 4
@@ -60,7 +66,7 @@ Compiling this and running it under memcheck will generate the output shown in F
 			
 ```
 
-*Figure 1*
+*Figure 2*
 
 If that had been a long long or a long on a 64 bit platform, then it would have been an `Invalid read of size 8`.
 
@@ -100,7 +106,7 @@ int main()
 
 *Listing 2*
 
-This will result in the output shown in Figure 2.
+This will result in the output shown in Figure 3.
 
 ```
 ==93289== Invalid read of size 8
@@ -112,7 +118,7 @@ This will result in the output shown in Figure 2.
 			
 ```
 
-*Figure 2*
+*Figure 3*
 
 If the error is in a stack variable rather than in a heap variable, you get a bit less information (see Listing 3).
 
@@ -142,7 +148,7 @@ int main()
 
 *Listing 3*
 
-This gives just the output in Figure 3a.
+This gives just the output in Figure 4a.
 
 ```
 ==4164== Conditional jump or move depends on uninitialised value(s)
@@ -151,9 +157,9 @@ This gives just the output in Figure 3a.
 			
 ```
 
-*Figure 3a*
+*Figure 4a*
 
-Use `--memcheck:track- origins=yes` for more info, but this will increase the Valgrind overhead. Adding this option gives the output in Figure 3b.
+Use `--memcheck:track- origins=yes` for more info, but this will increase the Valgrind overhead. Adding this option gives the output in Figure 4b.
 
 ```
 ==4455== Conditional jump or move depends on uninitialised value(s)
@@ -164,7 +170,7 @@ Use `--memcheck:track- origins=yes` for more info, but this will increase the Va
 			
 ```
 
-*Figure 3b*
+*Figure 4b*
 
 OK, so it narrows the search down to `main()`, but it doesn’t tell us the name of the variable or the line (the file and line numbers in the output are where teh functions start, not where the problem is).
 
@@ -200,7 +206,7 @@ int main()
 
 *Listing 4*
 
-This will generate the output shown in Figure 4a.
+This will generate the output shown in Figure 5a.
 
 ```
 ==468== Syscall param write(buf) points to uninitialised byte(s)
@@ -219,9 +225,9 @@ This will generate the output shown in Figure 4a.
 			
 ```
 
-*Figure 4a*
+*Figure 5a*
 
-Look carefully at the log in Figure 4a and you will see that the error occurs when the file is closed, not when the call to `std::fwrite` is performed. This is because the output is cached. And this can be quite pernicious. If I add a call to `std::setvbuf(f, 0, _IONBF, 0);` after the `std::fopen`, then the log that I get as shown in Figure 4b.
+Look carefully at the log in Figure 5a and you will see that the error occurs when the file is closed, not when the call to `std::fwrite` is performed. This is because the output is cached. And this can be quite pernicious. If I add a call to `std::setvbuf(f, 0, _IONBF, 0);` after the `std::fopen`, then the log that I get as shown in Figure 5b.
 
 ```
 ==534== Syscall param write(buf) points to uninitialised byte(s)
@@ -238,7 +244,7 @@ Look carefully at the log in Figure 4a and you will see that the error occurs wh
 			
 ```
 
-*Figure 4b*
+*Figure 5b*
 
 With an unbuffered stream, you see the error immediately rather than when the buffer is flushed.
 
@@ -264,7 +270,7 @@ int main()
 
 *Listing 5*
 
-The corresponding output is in Figure 5.
+The corresponding output is in Figure 6.
 
 ```
 ==72595== Invalid free() / delete / delete[]
@@ -275,7 +281,7 @@ The corresponding output is in Figure 5.
 			
 ```
 
-*Figure 5*
+*Figure 6*
 
 Let’s try a somewhat more likely error, using the wrong `delete` (see Listing 6).
 
@@ -297,7 +303,7 @@ int main()
 
 *Listing 6*
 
-The corresponding output is in Figure 6. Here, memcheck correctly identified that there was an incorrect delete, but it doesn’t go as far as saying that the memory was allocated with array new but deleted with scalar delete.
+The corresponding output is in Figure 7. Here, memcheck correctly identified that there was an incorrect delete, but it doesn’t go as far as saying that the memory was allocated with array new but deleted with scalar delete.
 
 ```
 ==72950== Mismatched free() / delete / delete []
@@ -311,7 +317,7 @@ The corresponding output is in Figure 6. Here, memcheck correctly identified tha
 			
 ```
 
-*Figure 6*
+*Figure 7*
 
 ## Source/destination overlap
 
@@ -335,7 +341,7 @@ int main()
 
 *Listing 7*
 
-Valgrind’s output is shown in Figure 7.
+Valgrind’s output is shown in Figure 8.
 
 ```
 ==74324== Source and destination overlap in strcpy(0x1c90040, 0x1c90042)
@@ -344,7 +350,7 @@ Valgrind’s output is shown in Figure 7.
 			
 ```
 
-*Figure 7*
+*Figure 8*
 
 The standard solution to this sort of problem is to use `std::memmove` instead of `std::strcpy` or `std::memcpy`.
 
@@ -369,7 +375,7 @@ int main()
 
 *Listing 8*
 
-Valgrind’s output for this is in Figure 8.
+Valgrind’s output for this is in Figure 9.
 
 ```
 ==76314== 4 bytes in 1 blocks are definitely lost in loss record 1 of 1
@@ -378,7 +384,7 @@ Valgrind’s output for this is in Figure 8.
 			
 ```
 
-*Figure 8*
+*Figure 9*
 
 ## Suppressing errors
 

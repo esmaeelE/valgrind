@@ -36,7 +36,13 @@ Then you can use the macros in your source. Since Valgrind does not link any ext
   "roll $29, %%edi ; roll $19, %%edi\n\t"
 ```
 
-which rotates EDI by 64bits, leaving it unchanged.
+which rotates EDI by 64bits, leaving it unchanged. The whole mechanism is summarised in Figure 1.
+
+<figure class="figure">
+<img src="images/03-advanced-memcheck-1.svg" alt="Three-step flow: a VALGRIND macro in your source compiles to a special instruction sequence, which VEX detects and answers; the sequence is a no-op outside Valgrind.">
+<figcaption><span class="fig-title">Figure 1: Valgrind client requests</span>
+A client request macro compiles to a special instruction sequence that VEX recognises; outside Valgrind the sequence is a harmless no-op.</figcaption>
+</figure>
 
 There are numerous such macros: Listing 1 shows the client macros in memcheck.h.
 

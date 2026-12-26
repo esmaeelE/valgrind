@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="540" viewBox="0 0 860 540" font-family="Helvetica, Arial, sans-serif">
+  <rect width="860" height="540" fill="#ffffff"/>
+  <text x="430" y="46" text-anchor="middle" font-size="24" font-weight="bold" fill="#1f2d3d">Valgrind client requests</text>
+
+  <!-- box 1 -->
+  <rect x="40" y="150" width="230" height="120" rx="10" fill="#eef3fa" stroke="#4a6fa5" stroke-width="2"/>
+  <text x="155" y="196" text-anchor="middle" font-size="16" font-weight="bold" fill="#1f2d3d">Your source code</text>
+  <text x="155" y="224" text-anchor="middle" font-size="14" fill="#3d4f63">VALGRIND_... macro</text>
+
+  <!-- arrow 1 -> 2 -->
+  <line x1="272" y1="210" x2="318" y2="210" stroke="#4a6fa5" stroke-width="3"/>
+  <polygon points="318,202 336,210 318,218" fill="#4a6fa5"/>
+
+  <!-- box 2 -->
+  <rect x="340" y="150" width="230" height="120" rx="10" fill="#eef3fa" stroke="#4a6fa5" stroke-width="2"/>
+  <text x="455" y="196" text-anchor="middle" font-size="16" font-weight="bold" fill="#1f2d3d">Special instruction</text>
+  <text x="455" y="224" text-anchor="middle" font-size="14" fill="#3d4f63">sequence in the</text>
+  <text x="455" y="246" text-anchor="middle" font-size="14" fill="#3d4f63">compiled machine code</text>
+
+  <!-- arrow 2 -> 3 -->
+  <line x1="572" y1="210" x2="618" y2="210" stroke="#4a6fa5" stroke-width="3"/>
+  <polygon points="618,202 636,210 618,218" fill="#4a6fa5"/>
+
+  <!-- box 3 -->
+  <rect x="640" y="150" width="180" height="120" rx="10" fill="#eef3fa" stroke="#4a6fa5" stroke-width="2"/>
+  <text x="730" y="192" text-anchor="middle" font-size="16" font-weight="bold" fill="#1f2d3d">VEX detects it</text>
+  <text x="730" y="220" text-anchor="middle" font-size="14" fill="#3d4f63">tool acts, result</text>
+  <text x="730" y="242" text-anchor="middle" font-size="14" fill="#3d4f63">returned to you</text>
+
+  <!-- return path -->
+  <path d="M 730 274 C 730 400, 155 400, 155 276" fill="none" stroke="#d9a441" stroke-width="2.5" stroke-dasharray="7 5"/>
+  <polygon points="147,284 163,284 155,270" fill="#d9a441"/>
+  <text x="442" y="392" text-anchor="middle" font-size="15" font-weight="bold" fill="#7a5b17">no-op when the program runs outside Valgrind</text>
+
+  <text x="430" y="480" text-anchor="middle" font-size="14" fill="#5b6b7f">No extra libraries are linked: the macros are just a handful of instructions</text>
+  <text x="430" y="504" text-anchor="middle" font-size="14" fill="#5b6b7f">no compiler would ever emit on its own</text>
+</svg>

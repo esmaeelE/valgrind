@@ -1,0 +1,1888 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Valgrind: A Practical Guide</title>
+        <meta name="robots" content="noindex">
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="A six-part guide to Valgrind: memcheck, cachegrind/callgrind, massif, helgrind and DRD.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="src/extra-94022b60.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-bffa2a72.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-8b1dd41b.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Valgrind: A Practical Guide</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="valgrind-a-practical-guide"><a class="header" href="#valgrind-a-practical-guide">Valgrind: A Practical Guide</a></h1>
+<p>This book collects a six-part article series by Paul Floyd on using
+<a href="http://www.valgrind.org/">Valgrind</a>, the dynamic analysis tool suite for
+compiled executables, to find memory errors, profile performance, measure
+memory use, and detect threading hazards.</p>
+<ul>
+<li><strong><a href="#introduction">Introduction</a></strong> — how Valgrind works, availability, and running it for the first time.</li>
+<li><strong><a href="#basic-memcheck">Basic Memcheck</a></strong> — the memcheck tool, catching memory errors.</li>
+<li><strong><a href="#advanced-memcheck">Advanced Memcheck</a></strong> — going further with memcheck.</li>
+<li><strong><a href="#cachegrind-and-callgrind">Cachegrind and Callgrind</a></strong> — profiling cache behavior and call graphs.</li>
+<li><strong><a href="#massif">Massif</a></strong> — profiling heap memory usage.</li>
+<li><strong><a href="#helgrind-and-drd">Helgrind and DRD</a></strong> — detecting threading and synchronization hazards.</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="introduction"><a class="header" href="#introduction">Introduction</a></h1>
+<p><em>Good analysis tools can really help track down problems. Paul Floyd investigates the facilities from a suite of tools.</em></p>
+<p>Valgrind is a dynamic analysis tool for compiled executables. It performs an analysis of an application at run time. Valgrind can perform several different types of analysis (though not at the same time): memcheck (memory checking), cachegrind/callgrind (time profiling), massif (memory profiling), helgrind/drd (thread hazard detection). In addition there are some experimental tools: sgcheck (global/stack overrun detection, prior to Valgrind 3.7.0 this was called ptrcheck), dhat (heap use analysis) and bbv (extrapolating longer executions from smaller samples). There is also nulgrind, which does nothing other than execute your application.</p>
+<p>Valgrind can be found at <a href="http://www.valgrind.org/">http://www.valgrind.org</a>.</p>
+<h2 id="how-it-works"><a class="header" href="#how-it-works">How it works</a></h2>
+<p>Unlike some other tools, Valgrind does not require the application under test (AUT) to be instrumented. You don’t have to perform a special compile or link, and it will even work with optimized builds, though obviously that makes it more difficult to correlate to source lines.</p>
+<p>At the core of Valgrind is a virtual machine, VEX. When Valgrind runs your AUT, it doesn’t run it on the underlying OS, it runs it in the virtual machine. This allows it to intercept system calls and memory accesses required for the analysis it is performing. VEX performs on the fly translation of the AUT machine code to an Intermediate Representation (IR), which is RISC like and common to all architectures that Valgrind supports. This IR is more like a compiler IR than machine code. The overall flow is shown in Figure 1.</p>
+<figure class="figure">
+<img src="images/01-introduction-1.svg" alt="Flow diagram: application machine code enters the VEX virtual machine, is translated to IR and instrumented, then runs on the host OS and hardware.">
+<figcaption><span class="fig-title">Figure 1: How Valgrind works</span>
+The application's machine code is translated to IR and instrumented inside the VEX virtual machine before it reaches the host OS.</figcaption>
+</figure>
+<p>Running your AUT in a virtual machine does of course have some disadvantages. The most obvious one is that there is a significant time penalty. The same AUT running directly on the OS will typically run about 10 times faster than under Valgrind. In addition to taking more time, the combination of Valgrind and the AUT will use more memory. In some cases, in particular on 32bit OSes, you might find that the AUT alone will fit in memory but that Valgrind+AUT doesn’t. In this case, if you can, the answer may be to recompile and test in 64bits. There are some discrepancies between Valgrind’s virtual machine and your real machine. In practice, I haven’t noticed anything significant other than small differences in floating point calculations. This is most noticeable with 32bit executables using the x87 FPU. Valgrind emulates floating point with 64bit doubles, whilst the x87 uses 80 bits for intermediate calculations.</p>
+<p>The worst case problem with the virtual machine is an unhandled op-code. In this case you will get a message like</p>
+<pre><code>  ==[pid]== valgrind: Unrecognised instruction at
+  address [address].
+</code></pre>
+<p>and then Valgrind will terminate. Fortunately, unless you are using some exotic/bleeding edge OS or hardware, this is unlikely to happen. Somewhat more likely, in particilar on 32bit OSes, is that you will run out of memory. Unfortunately, Valgrind may not produce any output in that case.</p>
+<p>You can’t run the AUT directly in a debugger while it is running under Valgrind. It is possible to have Valgrind attach a debugger to the AUT when an error occurs, which gives you a snapshot of the executable rather like loading a core file. There is a second, better alternative that is now possible with Valgrind 3.7.0. This is to attach gdb to the embedded gdbserver within Valgrind. If you do this then you will be able to control the AUT much like a normal AUT under gdb, and also perform some control and querying of Valgrind. It is also possible to compile Valgrind tracing in the AUT which can output information on a specific region of memory. I’ll cover these topics in more detail in a later article.</p>
+<h2 id="availability"><a class="header" href="#availability">Availability</a></h2>
+<p>Valgrind started out on Linux, but it is now available on FreeBSD and Mac OS X. It is also available for some embedded systems. I’ve read of patches that support Windows, but it isn’t officially supported. If you are using Linux, then the easiest thing to do is to install it using your package manager. If you want to have the very latest version, then you can download the current package from the Valgrind website and build it yourself. Generally just running <code>./configure</code>, <code>make</code> and <code>make install</code> are sufficient. If you want to be able to use gdb, make sure that the version that you want to use when running Valgrind is in your PATH when you build Valgrind. If you want the very latest version, then you can get it from the Subversion server. Building is a little more involved, but the Valgrind website gives clear instructions.</p>
+<h2 id="running-valgrind"><a class="header" href="#running-valgrind">Running Valgrind</a></h2>
+<p>So you’ve installed Valgrind. Next, how do you run it? Valgrind has a large number of options. There are 4 ways of passing options: a resource file (.valgrindrc) in your home directory, in an environment variable (<code>VALGRIND_OPTS</code>), in a resource file in the working directory and on the command line, in that order. If an option is repeated, the last appearance overrides any earlier ones. This means that the resource file in your home directory has the lowest priority and the command line has the highest priority.</p>
+<p>The options can be broken down into two groups: core options and tool options. The core options are for Valgrind itself, like <code>--help</code>. The most important of these is <code>--tool</code>, used to select the tool to use, which must be passed on the command line. However, if <code>--tool</code> is omitted, the default will be memcheck.</p>
+<p>You can specify options for more than one tool at a time by using the prefix <code>&lt;toolname&gt;:</code> before the option. For instance, to have memcheck report memory that is still reachable (but not leaked) when the AUT terminates, you can use <code>--memcheck:show-reachable=yes</code>. If you then use massif as the tool, this option will be ignored.</p>
+<p>In my experience, it is best to put options that are independent of the test in the.valgrindrc and to pass options that may change on the command line.</p>
+<h2 id="processes-and-output"><a class="header" href="#processes-and-output">Processes and output</a></h2>
+<p>Some of the tools default to sending their output to the console (e.g., memcheck). Others default to a file (e.g., massif). You can specify that the output go to a file with the <code>--log-file=&lt;filename&gt;</code> option. In either case, the output lines are prefixed with <code>==&lt;pid&gt;==</code> or <code>--&lt;pid&gt;--</code> showing the pid (process id) of the AUT. The <code>&lt;filename&gt;</code> can contain %p which will be expanded to the PID of the AUT. This is particularly useful if you will be running the same AUT more than once. For instance, say you have two AUTs, ‘parent’ and ‘child’, both of which you want to run under Valgrind. ‘parent’ runs ‘child’ more than once when it executes. If you let all of the output go to the console, then it might get all mixed up. Instead you could launch</p>
+<pre><code>  valgrind --tool=memcheck --log-file=parent.%p.log 
+  parent
+</code></pre>
+<p>and arrange it so that ‘parent’ launches ‘child’ in a similar fashion</p>
+<pre><code>  system("valgrind --tool=memcheck
+  --log-file=child.%p.log child");
+</code></pre>
+<p>On completion, you would have something like parent.1234.log and child.1245.log, child.1255.log.</p>
+<p>There is also the <code>--trace-children=yes</code> option. Whilst it is simpler than the above technique, it will cause all child processes to be traced. This is less useful if your application launches a lot of child processes, and you only want to test a small subset of them.</p>
+<p>I’ll finish with a quick demonstration using Nulgrind. Here are my two test executables.</p>
+<pre><code>  //parent.c
+  #include &lt;stdlib.h&gt;
+  int main(void)
+  {
+    system("./child");
+  }
+</code></pre>
+<p>and</p>
+<pre><code>  // child.c
+  #include &lt;stdio.h&gt;
+  int main(void)
+  {
+    printf("Hello, child!\n");
+  }
+</code></pre>
+<p>Let’s compile them</p>
+<pre><code>  gcc -o child -g -Wextra -Wall child.c -std=c99
+  -pedantic
+  gcc -o parent -g -Wextra -Wall parent.c -std=c99
+  -pedantic
+</code></pre>
+<p>If I run ‘parent’ alone, I see the expected output. Now let’s try that with a minimum of options (Listing 1) and with the option to follow children (Listing 2).</p>
+<p>So you can see the two PIDs, 9356 and 9357. 9356 spawns then execs sh, which in turn execs child.</p>
+<p>Now if I run</p>
+<pre><code>  valgrind --tool=none --trace-children=yes
+  --log-file=nulgrind.%p.log ./parent
+</code></pre>
+<p>then I get two log files, nulgrind.10092.log and nulgrind.10091.log which basically contain the same information as the parent and child sections above.</p>
+<p>Lastly, if I change the ‘system’ call to</p>
+<pre><code>  system("valgrind --tool=none
+  --log-file=child.%p.log ./child");
+</code></pre>
+<p>and I then run parent without the <code>–follow-children</code> option, like this</p>
+<pre><code>  valgrind --tool=none --log-file=parent.%p.log
+  ./parent
+</code></pre>
+<p>then I get two log files, parent.12191.log and child.12209.log, again with the content more or less as above.</p>
+<p>That wraps it up for part 1. In part 2 I’ll cover the basics of memcheck.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="basic-memcheck"><a class="header" href="#basic-memcheck">Basic Memcheck</a></h1>
+<p><em>Learning how to use our tools well is a vital skill. Paul Floyd shows us how to check for memory problems.</em></p>
+<p>In the first part of this series I explained what Valgrind is. In this article, I’ll start explaining how to use it. Memcheck is the best known of the Valgrind tools. It is a runtime memory checker that validates your use of heap memory and (to a lesser extent) stack memory.</p>
+<p>Memcheck detects the following kinds of errors</p>
+<ol>
+<li>Illegal read/write</li>
+<li>Use of uninitialized memory</li>
+<li>Invalid system call parameters</li>
+<li>Illegal frees</li>
+<li>Source/destination overlap</li>
+<li>Memory leaks</li>
+</ol>
+<p>Some other memory checking tools have snappier TLA names for the errors that they detect. Some people would like to be able to prioritize the types of errors. I’d say that in general all of these errors can cause either incorrect operation of an application or crashes. Generally the 1st and 4th items on the list are the most likely causes of crashes, but don’t take that as advice to neglect the other four types. Figure 1 summarises the six error types.</p>
+<figure class="figure">
+<img src="images/02-basic-memcheck-1.svg" alt="Grid of six boxes listing memcheck&#39;s error types: invalid read/write, uninitialised value, bad syscall parameters, illegal frees, source and destination overlap, and memory leaks.">
+<figcaption><span class="fig-title">Figure 1: What memcheck detects</span>
+The six classes of error that memcheck can report at run time, with a short example of each.</figcaption>
+</figure>
+<h2 id="general-advice"><a class="header" href="#general-advice">General advice</a></h2>
+<p>Don’t overdo the options. The default options are good for most situations. Some of the options will add significantly to the already high overhead. If you discover a fault and the default output is not enough for you to pin down the error, then consider adding more options. Personally I use memcheck in two ways. Firstly in automatic regression tests each weekend. All of the results get distilled into a single summary. Secondly ‘interactively’ in a shell, and in this mode I tend to turn up the options.</p>
+<p>All of the examples that follow use trivial examples. In real world defects, the locations of the fault, the declaration, the allocation, the initialization and the free may all be far apart.</p>
+<h2 id="illegal-readwrite-errors"><a class="header" href="#illegal-readwrite-errors">Illegal read/write errors</a></h2>
+<p>Illegal read/write errors correspond to reads or writes to addresses that do not belong to any valid address.</p>
+<p>The example in Listing 1 shows reading beyond the end of an array.</p>
+<pre><code>// abrw.cpp
+#include &lt;iostream&gt;
+
+void f(int *p2)
+{
+  int i1 = p2[10]; // write beyond the end of p1
+  std::cout &lt;&lt; "Hello\n";
+}
+
+int main()
+{
+  int *p1 = new int[10];
+  f(p1);
+  delete [] p1;
+}
+			
+</code></pre>
+<p><em>Listing 1</em></p>
+<p>Compiling this and running it under memcheck will generate the output shown in Figure 2.</p>
+<pre><code>==85258== Invalid read of size 4
+==85258== at 0x400AA4: f(int*) (abrw.cpp:5)
+==85258== by 0x400B5E: main (abrw.cpp:12)
+==85258== Address 0x1c90068 is 0 bytes after a block of size 40 alloc'd
+==85258== at 0x1006BB7: operator new[](unsigned long) (in /usr/local/lib/valgrind/vgpreload_memcheck-amd64-freebsd.so)
+==85258== by 0x400B51: main (abrw.cpp:11)
+			
+</code></pre>
+<p><em>Figure 2</em></p>
+<p>If that had been a long long or a long on a 64 bit platform, then it would have been an <code>Invalid read of size 8</code>.</p>
+<h2 id="use-of-uninitialized-memory"><a class="header" href="#use-of-uninitialized-memory">Use of uninitialized memory</a></h2>
+<p>You’ll get this sort of error if you read memory before assigning any value to it. For instance, if you malloc an array then read an element from it. Valgrind also propagates the state of initialization through assignments and will only trigger an error if the execution outcome could be affected by the uninitialized state of the memory. This means that harmless errors do not generate any messages (good news) but also it means that the site where memcheck says the error occurs could be far from where the uninitialized memory was allocated.</p>
+<p>Listing 2 shows an example of this. I’ve deliberately made the error propagate through three variables in function <code>f()</code> to illustrate that no error is generated until the <code>if()</code> condition is reached.</p>
+<pre><code>// uninit.cpp
+#include &lt;iostream&gt;
+
+void f(long *p2)
+{
+  long l1 = p2[10]; // read beyond end of p1
+
+  long l2 = l1;     // propagates
+
+  long l3 = l2;     // propagate again
+
+  if (l3)           // uninitialized read
+
+  {
+    std::cout &lt;&lt; "Hello\n";
+  }
+}
+
+int main()
+{
+  long *p1 = new long[10];
+  f(p1);
+  delete [] p1;
+}
+			
+</code></pre>
+<p><em>Listing 2</em></p>
+<p>This will result in the output shown in Figure 3.</p>
+<pre><code>==93289== Invalid read of size 8
+==93289== at 0x400AA4: f(long*) (uninit.cpp:5)
+==93289== by 0x400B7E: main (uninit.cpp:17)
+==93289== Address 0x1c90090 is 0 bytes after a block of size 80 alloc'd
+==93289== at 0x1006BB7: operator new[](unsigned long) (in /usr/local/lib/valgrind/vgpreload_memcheck-amd64-freebsd.so)
+==93289== by 0x400B71: main (uninit.cpp:16)
+			
+</code></pre>
+<p><em>Figure 3</em></p>
+<p>If the error is in a stack variable rather than in a heap variable, you get a bit less information (see Listing 3).</p>
+<pre><code>// uninit2.cpp
+#include &lt;iostream&gt;
+
+void f(long l)
+{
+  long lb = l;
+  long lc = lb;
+  long ld = lc;
+  if (lc)
+  {
+    std::cout &lt;&lt; "Hello\n";
+  }
+}
+
+int main()
+{
+  long la; // uninitialized local scalar
+
+  f(la);
+}
+			
+</code></pre>
+<p><em>Listing 3</em></p>
+<p>This gives just the output in Figure 4a.</p>
+<pre><code>==4164== Conditional jump or move depends on uninitialised value(s)
+==4164==    at 0x4009E9: f(long) (uninit2.cpp:8)
+==4164==    by 0x400A10: main (uninit2.cpp:17)    by 0x400B71: main (uninit.cpp:16)
+			
+</code></pre>
+<p><em>Figure 4a</em></p>
+<p>Use <code>--memcheck:track- origins=yes</code> for more info, but this will increase the Valgrind overhead. Adding this option gives the output in Figure 4b.</p>
+<pre><code>==4455== Conditional jump or move depends on uninitialised value(s)
+==4455==    at 0x4009E9: f(long) (uninit2.cpp:8)
+==4455==    by 0x400A10: main (uninit2.cpp:17)
+==4455==  Uninitialised value was created by a stack allocation
+==4455==    at 0x400A00: main (uninit2.cpp:14)
+			
+</code></pre>
+<p><em>Figure 4b</em></p>
+<p>OK, so it narrows the search down to <code>main()</code>, but it doesn’t tell us the name of the variable or the line (the file and line numbers in the output are where teh functions start, not where the problem is).</p>
+<h2 id="invalid-system-call-parameters"><a class="header" href="#invalid-system-call-parameters">Invalid system call parameters</a></h2>
+<p>Listing 4 is a <code>std::fwrite</code> of memory that is not initialized.</p>
+<pre><code>// syscall.cpp
+#include &lt;cstdio&gt;
+
+const std::size_t intArraySize = 3;
+
+int main()
+{
+   std::FILE *f = std::fopen("output.dat", "w");
+   if (f)
+   {
+      int *intArray = new int[intArraySize];
+      std::size_t bytesWritten = 0U;
+      intArray[0] = 1;
+      // intArray[1] not initialized
+      intArray[2] = 3;
+      bytesWritten = std::fwrite(intArray,
+         sizeof(int), intArraySize, f);
+      // omit check
+      std::fclose(f);
+      delete [] intArray;
+   }
+}
+			
+</code></pre>
+<p><em>Listing 4</em></p>
+<p>This will generate the output shown in Figure 5a.</p>
+<pre><code>==468== Syscall param write(buf) points to uninitialised byte(s)
+==468==    at 0x148C82: write$NOCANCEL (in /usr/lib/libSystem.B.dylib)
+==468==    by 0x148BFC: _swrite (in /usr/lib/libSystem.B.dylib)
+==468==    by 0x148B41: __sflush (in /usr/lib/libSystem.B.dylib)
+==468==    by 0x14859A: fclose (in /usr/lib/libSystem.B.dylib)
+==468==    by 0x100000EB6: main (syscall.cpp:16)
+==468==  Address 0x100004134 is 4 bytes inside a block of size 4,096 alloc'd
+==468==    at 0xD6D9: malloc (vg_replace_malloc.c:266)
+==468==    by 0x1489ED: __smakebuf (in /usr/lib/libSystem.B.dylib)
+==468==    by 0x148959: __swsetup (in /usr/lib/libSystem.B.dylib)
+==468==    by 0x10ABC8: __sfvwrite (in /usr/lib/libSystem.B.dylib)
+==468==    by 0x15C3C4: fwrite (in /usr/lib/libSystem.B.dylib)
+==468==    by 0x100000EA9: main (syscall.cpp:14)
+			
+</code></pre>
+<p><em>Figure 5a</em></p>
+<p>Look carefully at the log in Figure 5a and you will see that the error occurs when the file is closed, not when the call to <code>std::fwrite</code> is performed. This is because the output is cached. And this can be quite pernicious. If I add a call to <code>std::setvbuf(f, 0, _IONBF, 0);</code> after the <code>std::fopen</code>, then the log that I get as shown in Figure 5b.</p>
+<pre><code>==534== Syscall param write(buf) points to uninitialised byte(s)
+==534==    at 0x148C82: write$NOCANCEL (in /usr/lib/libSystem.B.dylib)
+==534==    by 0x148BFC: _swrite (in /usr/lib/libSystem.B.dylib)
+==534==    by 0x10AC16: __sfvwrite (in /usr/lib/libSystem.B.dylib)
+==534==    by 0x15C3C4: fwrite (in /usr/lib/libSystem.B.dylib)
+==534==    by 0x100000E97: main (syscall.cpp:15)
+==534==  Address 0x1000040e4 is 4 bytes inside a block of size 12 alloc'd
+==534==    at 0xD6D9: malloc (vg_replace_malloc.c:266)
+==534==    by 0x64F04: operator new(unsigned long) (in /usr/lib/libstdc++.6.0.9.dylib)
+==534==    by 0x64F96: operator new[](unsigned long) (in /usr/lib/libstdc++.6.0.9.dylib)
+==534==    by 0x100000E5E: main (syscall.cpp:11)
+			
+</code></pre>
+<p><em>Figure 5b</em></p>
+<p>With an unbuffered stream, you see the error immediately rather than when the buffer is flushed.</p>
+<h2 id="illegal-frees"><a class="header" href="#illegal-frees">Illegal frees</a></h2>
+<p>An example of this is freeing stack memory (Listing 5). This one is a bit of a no-brainer, the compiler complains about the code and I get a nice core dump if I run the application.</p>
+<pre><code>// ifree.cpp
+void func()
+{
+  int stackArray[10];
+  delete stackArray; // not even array delete
+
+}
+
+int main()
+{
+  func();
+}
+			
+</code></pre>
+<p><em>Listing 5</em></p>
+<p>The corresponding output is in Figure 6.</p>
+<pre><code>==72595== Invalid free() / delete / delete[]
+==72595==    at 0x1004DDC: operator delete(void*) (in /usr/local/lib/valgrind/vgpreload_memcheck-amd64-freebsd.so)
+==72595==    by 0x400680: func() (ifree.cpp:4)
+==72595==    by 0x400698: main (ifree.cpp:9)
+==72595==  Address 0x7ff000240 is on thread 1's stack
+			
+</code></pre>
+<p><em>Figure 6</em></p>
+<p>Let’s try a somewhat more likely error, using the wrong <code>delete</code> (see Listing 6).</p>
+<pre><code>// ifree2.cpp
+void func()
+{
+  int *heapArray = new int[10];
+  delete heapArray; // not even array delete
+
+}
+
+int main()
+{
+  func();
+}
+			
+</code></pre>
+<p><em>Listing 6</em></p>
+<p>The corresponding output is in Figure 7. Here, memcheck correctly identified that there was an incorrect delete, but it doesn’t go as far as saying that the memory was allocated with array new but deleted with scalar delete.</p>
+<pre><code>==72950== Mismatched free() / delete / delete []
+==72950==    at 0x1004DDC: operator delete(void*) (in /usr/local/lib/valgrind/vgpreload_memcheck-amd64-freebsd.so)
+==72950==    by 0x4006DE: func() (ifree2.cpp:4)
+==72950==    by 0x4006F8: main (ifree2.cpp:9)
+==72950==  Address 0x1c8f040 is 0 bytes inside a block of size 40 alloc'd
+==72950==    at 0x1005BB7: operator new[](unsigned long) (in /usr/local/lib/valgrind/vgpreload_memcheck-amd64-freebsd.so)
+==72950==    by 0x4006D1: func() (ifree2.cpp:3)
+==72950==    by 0x4006F8: main (ifree2.cpp:9)
+			
+</code></pre>
+<p><em>Figure 7</em></p>
+<h2 id="sourcedestination-overlap"><a class="header" href="#sourcedestination-overlap">Source/destination overlap</a></h2>
+<p>The usual example of this is a <code>std::strcpy</code> where the source and destination point within the same char array (Listing 7).</p>
+<pre><code>// overlap.cpp
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+   char *str = new char[100];
+   std::sprintf(str, "Hello, world!");
+   std::strcpy(str, str+2);
+   std::cout &lt;&lt; "str " &lt;&lt; str &lt;&lt; "\n";
+   delete [] str;
+}
+			
+</code></pre>
+<p><em>Listing 7</em></p>
+<p>Valgrind’s output is shown in Figure 8.</p>
+<pre><code>==74324== Source and destination overlap in strcpy(0x1c90040, 0x1c90042)
+==74324==    at 0x1009A61: strcpy (in /usr/local/lib/valgrind/vgpreload_memcheck-amd64-freebsd.so)
+==74324==    by 0x400BE9: main (overlap.cpp:8)
+			
+</code></pre>
+<p><em>Figure 8</em></p>
+<p>The standard solution to this sort of problem is to use <code>std::memmove</code> instead of <code>std::strcpy</code> or <code>std::memcpy</code>.</p>
+<h2 id="memory-leaks"><a class="header" href="#memory-leaks">Memory leaks</a></h2>
+<p>This is the largest of the memcheck error types. Memcheck can detect 3 different types of ‘leak’. The definite leak, where the pointer has gone out of scope and the memory is leaked. Next there are possible leaks. This is where there are no longer pointers to the start of the allocated memory, but there are still pointers within the allocated memory. Finally there is still-in-use memory, where both the memory and the pointer to it still exist.</p>
+<p>If you use a memory manager (e.g., a pool allocator), then this can complicate leak detection. For instance, if your application has a pool allocator that news blocks of 100MBytes, uses an overloaded operator new that uses this pool, optionally does some overloaded deletes, and then when it terminates deletes all of the pool blocks, memcheck won’t be able to detect any leaks, even though your application may be leaking your pool memory in the sense that it wasn’t deleted and made available for reuse before the pool was deleted. Furthermore, if you are using an allocator that allocates blocks that are handled as <code>{length:memory[:guard]}</code>, so that the pointer obtained by new is adjusted after setting the length, then you’re likely to get possible leaks detected rather than definite leaks.</p>
+<p>There are two things that you can do in this case. One is to have a special build, where you compile with a macro like <code>-DDEFAULT_NEW</code> which disables the memory allocator and uses the standard allocators. Obviously having two sets of code is not ideal, and this will be a maintenance overhead. The alternative is to include the valgrind.h header and use the Valgrind <code>MEMPOOL</code> macros. More on that in a later article.</p>
+<p>A very short example of this in Listing 8.</p>
+<pre><code>// leak.cpp
+int main()
+{
+   int *leak = new int(42);
+}
+			
+</code></pre>
+<p><em>Listing 8</em></p>
+<p>Valgrind’s output for this is in Figure 9.</p>
+<pre><code>==76314== 4 bytes in 1 blocks are definitely lost in loss record 1 of 1
+==76314==    at 0x1005F79: operator new(unsigned long) (in /usr/local/lib/valgrind/vgpreload_memcheck-amd64-freebsd.so)
+==76314==    by 0x400681: main (leak.cpp:3)
+			
+</code></pre>
+<p><em>Figure 9</em></p>
+<h2 id="suppressing-errors"><a class="header" href="#suppressing-errors">Suppressing errors</a></h2>
+<p>Memcheck will use a default suppression file that was generated on the machine where Valgrind was built. This will suppress ‘well known’ (and hopefully harmless) errors in libc and X11. You can also use user-defined suppression files with the option:</p>
+<p><code>-- memcheck:suppressions=&lt;suppression file&gt;</code></p>
+<p>This can be used more than once. I would advise that you do this only for harmless errors or errors in third party libraries that you can’t fix. As a rule, you’re better off fixing your errors than hiding them in a suppression file.</p>
+<p>You can use <code>--memcheck:gen- suppressions=all</code> to generate suppression stacks in output log file, which look like this</p>
+<pre><code>{
+   &lt;insert_a_suppression_name_here&gt;
+   Memcheck:Leak
+   fun:_Znwm
+   fun:main
+}
+</code></pre>
+<p>The opening and closing braces delimit the error callstack. The first line is intended for use as a comment. I would recommend that you change this and try to make it something unique. If you use <code>valgrind -v</code>, then in the summary, Valgrind will list all of the suppressions that it used with their comments. This can be used to see which of your suppressions are being used, which allows you to clean out your suppressions files from time to time.</p>
+<p>The second line gives the type of error.</p>
+<p>The third to last lines are the callstack. Each line has one of the following forms</p>
+<ul>
+<li><code>fun</code>
+: function name for unstripped functions.</li>
+<li><code>obj</code>
+: name of library for stripped functions.</li>
+<li><code>…</code>
+: wildcard for any depth. This can be useful for recursive functions that would otherwise need N different suppressions for N possible depths of recursion.</li>
+</ul>
+<p>You can use <code>*</code> wildcard to make suppressions more generic. For instance, if you want to use the same suppression files on both 32bit and 64bit Linux, then instead of having two separate suppressions for each platform, one with <code>/opt/mypkg/lib</code> and the other with <code>/opt/mypkg/lib64</code>, you could have just one suppression with <code>/opt/mypkg/lib*</code>.</p>
+<p>You may want to reduce the amount of callstack that appears in the suppression. This can reduce the number of suppressions that you need (which is OK if they are all the same issue). Don’t overdo it though, you don’t want to suppress genuine errors.</p>
+<h2 id="errors-that-memcheck-does-not-detect"><a class="header" href="#errors-that-memcheck-does-not-detect">Errors that memcheck does not detect</a></h2>
+<p>Lastly but not least, there are a few types of memory errors that memcheck does not detect.</p>
+<p>Reading or writing beyond arrays that are global or on the stack, for instance</p>
+<pre><code>  int x[10]; 
+  // local, global or static
+
+  x[10] = 1;
+</code></pre>
+<p>Try using exp-sgcheck for this sort of error.</p>
+<p>Now that we’ve covered the basics of memcheck, in the next article we’ll look at more advanced techniques.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="advanced-memcheck"><a class="header" href="#advanced-memcheck">Advanced Memcheck</a></h1>
+<p><em>Valgrind provides several mechanisms to locate memory problems in your code. Paul Floyd shows us how to use them.</em></p>
+<p>In the previous part of this series I covered basic use of memcheck. In this article, I’ll expand on that and cover the difficult cases that I touched on previously:</p>
+<ol>
+<li>Compiling with Valgrind macros.</li>
+<li>Attaching a debugger.</li>
+<li>Using memory pools.</li>
+</ol>
+<h2 id="compiling-with-valgrind-macros"><a class="header" href="#compiling-with-valgrind-macros">Compiling with Valgrind macros</a></h2>
+<p>When you are testing an application with memcheck, you have a passive role interacting with Valgrind. Valgrind will only generate output if an error occurs (not counting the header that contains copyright information, the Valgrind options in effect, shared libraries and function intercepted and the footer with a summary of errors found and suppressions used). You have no access to the internals of the VEX virtual machine or the state of memory. Valgrind provides you with macros that allow you to actively control output and interact with the VM.</p>
+<p>In order to trace down the precise origins of an error, you might want to generate output at points prior to the error. Alternatively, you might want to examine memory even when there are no errors. You can think of the macros for this purpose as being a bit like printf statements, with the output going into Valgrind’s output (the console or the log file). In addition to Valgrind’s output, the macros may return a value, either ‘directly’ from the macro as a status, or through inout arguments to the macro. There are also macros to trigger Valgrind actions like performing a leak check (which otherwise will only happen when the application under test terminates).</p>
+<p>In your C or C++ source file, you have to include the appropriate header, e.g.,</p>
+<pre><code>  #include “valgrind/memcheck.h”
+</code></pre>
+<p>(you might prefer to use &lt;memcheck.h&gt; if Valgrind is installed with its include files in the system header directories).</p>
+<p>Then you need to add the include path to the compiler directive, if the headers are not in the system include path. For instance, in a GNU makefile</p>
+<pre><code>  CPPFLAGS += -I “/Applications/valgrind/include”
+</code></pre>
+<p>Then you can use the macros in your source. Since Valgrind does not link any extra libraries, these macros use a different mechanism. The macros contain a sequence of machine instructions that no known compiler would ever issue and that have no side effects. The Valgrind virtual machine detects this sequence and instigates a client request. When not running under Valgrind, there is no effect other than a very small time penalty. For example, on x86 the following is used:</p>
+<pre><code>#define __SPECIAL_INSTRUCTION_PREAMBLE       \
+  "roll $3,  %%edi ; roll $13, %%edi\n\t"    \
+  "roll $29, %%edi ; roll $19, %%edi\n\t"
+</code></pre>
+<p>which rotates EDI by 64bits, leaving it unchanged. The whole mechanism is summarised in Figure 1.</p>
+<figure class="figure">
+<img src="images/03-advanced-memcheck-1.svg" alt="Three-step flow: a VALGRIND macro in your source compiles to a special instruction sequence, which VEX detects and answers; the sequence is a no-op outside Valgrind.">
+<figcaption><span class="fig-title">Figure 1: Valgrind client requests</span>
+A client request macro compiles to a special instruction sequence that VEX recognises; outside Valgrind the sequence is a harmless no-op.</figcaption>
+</figure>
+<p>There are numerous such macros: Listing 1 shows the client macros in memcheck.h.</p>
+<pre><code>VALGRIND_MAKE_MEM_NOACCESS(_qzz_addr,_qzz_len)
+VALGRIND_MAKE_MEM_UNDEFINED(_qzz_addr,_qzz_len)
+VALGRIND_MAKE_MEM_DEFINED(_qzz_addr,_qzz_len)
+VALGRIND_MAKE_MEM_DEFINED_IF_ADDRESSABLE(_qzz_addr,_qzz_len)
+VALGRIND_CREATE_BLOCK(_qzz_addr,_qzz_len, _qzz_desc)
+VALGRIND_DISCARD(_qzz_blkindex)
+VALGRIND_CHECK_MEM_IS_ADDRESSABLE(_qzz_addr,_qzz_len)
+VALGRIND_CHECK_MEM_IS_DEFINED(_qzz_addr,_qzz_len)
+VALGRIND_CHECK_VALUE_IS_DEFINED(__lvalue)
+VALGRIND_DO_LEAK_CHECK
+VALGRIND_DO_ADDED_LEAK_CHECK
+VALGRIND_DO_CHANGED_LEAK_CHECK
+VALGRIND_DO_QUICK_LEAK_CHECK
+VALGRIND_COUNT_LEAKS(leaked, dubious, reachable, suppressed) 
+VALGRIND_COUNT_LEAK_BLOCKS(leaked, dubious, reachable, suppressed)
+VALGRIND_GET_VBITS(zza,zzvbits,zznbytes)
+VALGRIND_SET_VBITS(zza,zzvbits,zznbytes)
+			
+</code></pre>
+<p><em>Listing 1</em></p>
+<p>Let’s take a look at an example (Listing 2).</p>
+<pre><code>//  main.c
+//  clientreq
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include "memcheck.h"
+
+struct two_bit
+{
+  char foo:2;
+  char :0;
+};
+int main (int argc, const char * argv[])
+{
+  const size_t size = 2*sizeof(int);
+  int *pi = malloc(size);
+  short *ps;
+  struct two_bit *ptb;
+  
+  pi[0] = 1;
+  ps = (short *)pi;
+  ps[2] = 2;
+  ptb = (struct two_bit *)pi;
+  ptb[7].foo = 3;
+  
+  unsigned long addressable 
+     = VALGRIND_CHECK_MEM_IS_ADDRESSABLE
+       (pi, size);
+  printf("addressable %lx\n", addressable);
+  addressable
+     = VALGRIND_CHECK_MEM_IS_ADDRESSABLE
+       (pi, size+1);
+  printf("addressable %lx\n", addressable);
+  int status = 0;
+  unsigned char bits[8];
+  memset(bits, 0, 8);
+  status = VALGRIND_GET_VBITS(pi,bits,size);
+  for (int i = 0; i &lt; size; ++i)
+  {
+    printf("byte %d bits %x\n",
+           i, (unsigned int)bits[i]);
+  }
+  free(pi);
+  return 0;
+}
+			
+</code></pre>
+<p><em>Listing 2</em></p>
+<p>This is intended to be built on a 64bit system, though the results should be similar on a 32bit system.</p>
+<p>A pointer to <code>int</code>, <code>pi</code>, gets assigned to 2 <code>int</code> s worth (8 bytes) in the heap. The first <code>int</code> is initialized. Then I do some nasty casting, first to initialize the first half (2 bytes) of the second <code>int</code>. Then, with recourse to a <code>struct</code> with a bitfield, I initialize just two bits in the last byte of the 2nd <code>int</code>. So of the 4 bytes in that 2nd <code>int</code>, the 1st two are initialized, the third is uninitialized and the fourth has 2 bits initialized.</p>
+<p>After all of the initialization (or not) come Valgrind client request macros. The first checks if the 8 bytes allocated are addressable. The second checks if 9 bytes are addressable. The third gets the initialization status of each of the bits that were allocated.</p>
+<p>If I compile this and run it outside of Valgrind I get Listing 3.</p>
+<pre><code>  addressable 0
+  addressable 0
+  byte 0 bits 0
+  byte 1 bits 0
+  byte 2 bits 0
+  byte 3 bits 0
+  byte 4 bits 0
+  byte 5 bits 0
+  byte 6 bits 0
+  byte 7 bits 0
+			
+</code></pre>
+<p><em>Listing 3</em></p>
+<p>However, running it under Valgrind gives Listing 4.</p>
+<pre><code>addressable 0
+==3089== Unaddressable byte(s) found during client check request
+==3089==    at 0x100000D46: main (in /Users/paulf/Library/Developer/Xcode/DerivedData/clientreq-einugynxilcucqauaotevhsuanfx/Build/Products/Debug/clientreq)
+==3089==  Address 0x1000040e8 is 0 bytes after a block of size 8 alloc'd
+==3089==    at 0xD6D9: malloc (vg_replace_malloc.c:266)
+==3089==    by 0x100000C3E: main (in /Users/paulf/Library/Developer/Xcode/DerivedData/clientreq-einugynxilcucqauaotevhsuanfx/Build/Products/Debug/clientreq)
+==3089== 
+addressable 1000040e8
+byte 0 bits 0
+byte 1 bits 0
+byte 2 bits 0
+byte 3 bits 0
+byte 4 bits 0
+byte 5 bits 0
+byte 6 bits ff
+byte 7 bits fc
+			
+</code></pre>
+<p><em>Listing 4</em></p>
+<p>As expected, the check whether the 8 bytes were addressable returns 0, meaning that they are all addressable. The check whether 9 bytes are accessible provokes a ‘Unaddressable byte(s) found during client check request’ message with information and a return of the address of the first unaddressable byte. The loop over the 8 bytes that were allocated show that the 1st 6 bytes have been initialized, byte 6 is uninitialized and byte 7 has the bottom 2 bits initialized and the top 6 bits uninitialized.</p>
+<p>So at the cost of having to change how the executable was built, we’ve gained access down to the bit of the memory status of the executable. That’s great, but it does have the drawback of being static – you can’t easily change at runtime what is analysed. Since Valgrind 3.7.0, there is a way to have more dynamic access to the internals while the executable is running, and that is to use the built in gdbserver. Not only can you access information like that shown above, you can also (almost) debug the application like a real application directly under gdb.</p>
+<p>Let’s see an example of using the gdbserver. First of all, some example code, with a <code>print</code> function that reads beyond the array that is passed to it (Listing 5).</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;unistd.h&gt;
+using std::cout;
+
+template&lt;typename T&gt;
+void init(size_t size, T* ptr)
+{
+  for (size_t i = 0; i &lt; size; ++i)
+  {
+    ptr[i] = 0;
+  }
+}
+template&lt;typename T&gt;
+void print(size_t size, T* ptr)
+{
+  for (size_t i = 0; i &lt; size; ++i)
+  {
+    cout &lt;&lt; "element " &lt;&lt; i &lt;&lt; " " &lt;&lt; ptr[i] 
+         &lt;&lt; "\n";
+  }
+}
+int main()
+{
+  //sleep(10);
+  int *pi = new int[11];
+  init(10, pi);
+  print(11, pi);
+  delete [] pi;
+}
+			
+</code></pre>
+<p><em>Listing 5</em></p>
+<p>If I compile and run it, I get ‘element 0 0’ to ‘element 11 0’. Running it under valgrind with the <code>-v</code> option causes the following to be included in the output (Listing 6).</p>
+<pre><code>==12922== TO DEBUG THIS PROCESS USING GDB: start GDB like this
+==12922==   /path/to/gdb ./vg_gdb
+==12922== and then give GDB the following command
+==12922==   target remote | /usr/lib/valgrind/../../bin/vgdb --pid=12922
+==12922== --pid is optional if only one valgrind process is running
+			
+</code></pre>
+<p><em>Listing 6</em></p>
+<p>I was using xterms to do this, and if you are using terminals, either you need to be very good at coping with the spliced gdb/application under test input and output, or you just use two terminals, which is what I did. The ‘sleep’ was uncommented to give a bit of time to attach gdb. In the first terminal,</p>
+<pre><code>  gdb ./vg_gdb
+</code></pre>
+<p>(to be ready with the gdb prompt)</p>
+<p>then in the second terminal</p>
+<pre><code>  valgrind -v ./vg_gdb
+</code></pre>
+<p>Select the text and then quickly switch back to the first terminal and paste</p>
+<pre><code>  (gdb) target remote | /usr/lib/valgrind/../../
+  bin/vgdb –pid=12922
+</code></pre>
+<p>Then I could use all of the usual gdb commands like n(ext), s(tep), p(rint) and so forth. I stepped as far as the print function.</p>
+<p>In order to examine <code>ptr</code> I issued the command</p>
+<pre><code>  (gdb) monitor get_vbits 0x59ff040 44
+</code></pre>
+<p>and got back</p>
+<pre><code>  00000000 00000000 00000000 00000000 00000000
+  00000000 00000000 00000000
+  00000000 00000000 ffffffff
+</code></pre>
+<p><code>monitor</code> is the command that gdb uses to communicate with a remote server. You should only use it in cases like this and not when you are debugging an application directly.</p>
+<p>As expected, the last <code>int</code> is not initialized, as shown by the <code>f</code> s.</p>
+<p>You don’t have to use terminals, this will also work with GUI applications and GUI wrappers for gdb (like ddd).</p>
+<p>You can use the gdbserver for several things as well as <code>get_vbits</code>.</p>
+<ul>
+<li>Information about errors that have been detected.</li>
+<li>Changing logging options.</li>
+<li>Change the accessibility flags for given memory.</li>
+<li>Check that memory is addressable.</li>
+<li>Check for leaks.</li>
+</ul>
+<p>See <code>monitor help</code> for details.</p>
+<p>If you are using Valgrind prior to 3.7.0, then you will not have this feature available. You’ll need to use either or both of the macros (as described above) and the <code>--db-attach=yes</code> option. With this option set, when memcheck encounters an error, it will ask you if you want to attach a debugger, like this:</p>
+<pre><code>  ==9654== ---- Attach to debugger ? --- 
+  [Return/N/n/Y/y/C/c] ----
+</code></pre>
+<p>If you type <code>y</code> or <code>Y</code> it will launch gbd and attach it to the application under test. With the attached debugger you have a static image of the application – you can do things like go up and down the stack and examine variables, but you can’t step or run the application. When you quit gdb, control returns to memcheck running the application under test. Valgrind defaults to using gdb. You can specify another debugger with the command:</p>
+<pre><code>  –db-command=&lt;command&gt;
+</code></pre>
+<p>I’ve had trouble with this when I’ve used it in the.valgrindrc file. When the commands are parsed, they are split on spaces, and this option usually contains spaces and <code>%f</code> for the application file and <code>%p</code> for the pid. So if my.valgrindrc contains</p>
+<pre><code>  --db-command="ddd %f %p"
+</code></pre>
+<p>and I run</p>
+<pre><code>  valgrind --db-attach=yes xemacs
+</code></pre>
+<p>then I get</p>
+<pre><code>  valgrind: Bad option: %f
+</code></pre>
+<p>This will work if you put the commands on the command line</p>
+<pre><code>  valgrind --db-attach=yes --db-command="ddd %f %p"
+  xemacs
+</code></pre>
+<p>Another thing that can be difficult is if you use gdb with a command line application. In this case the output of the application will be mixed with the output (and input) of gdb.</p>
+<p>For the last section in this article, I’ll look at using memory pools. Let’s start with a little noddy application with memory pool (Listing 7).</p>
+<pre><code>#include &lt;iostream&gt;
+class MemPool
+{
+public:
+  MemPool();
+  ~MemPool();
+  int *allocInt();
+  void freeInt(int *ptr);
+private:
+  int *pool;
+  unsigned int freeMap;
+  static const size_t poolSize = 32;
+};
+MemPool::MemPool() : pool(new int[poolSize]),
+                          freeMap(0U)
+{
+}
+MemPool::~MemPool()
+{
+  delete [] pool;
+}
+int *MemPool::allocInt()
+{
+  for (size_t i = 0; i &lt; poolSize; ++i)
+  {
+    if (!(freeMap &amp; 1U &lt;&lt; i))
+      {
+        freeMap |= 1 &lt;&lt; i;
+        return &amp;pool[i];
+      }
+  }
+  return 0;
+}
+void MemPool::freeInt(int *ptr)
+{
+  for (size_t i = 0; i &lt; poolSize; ++i)
+  {
+    if (ptr == &amp;pool[i])
+      {
+        freeMap &amp;= ~(1 &lt;&lt; i);
+        return;
+      }
+  }
+}
+int main (int argc, const char * argv[])
+{
+  MemPool mempool;
+  int *ptrs[3];
+  ptrs[0] = mempool.allocInt();
+  ptrs[1] = mempool.allocInt();
+  ptrs[2] = mempool.allocInt();
+  mempool.freeInt(ptrs[0]);
+  mempool.freeInt(ptrs[2]);
+}
+			
+</code></pre>
+<p><em>Listing 7</em></p>
+<p>Note the obvious ‘leak’, 3 calls to <code>allocInt</code> but only 2 calls to <code>freeInt</code>. Compiling and running this with memcheck detects no errors (Listing 8).</p>
+<pre><code>==9886== HEAP SUMMARY:
+==9886==     in use at exit: 0 bytes in 0 blocks
+==9886==   total heap usage: 1 allocs, 1 frees, 128 bytes allocated
+==9886== 
+==9886== All heap blocks were freed -- no leaks are possible
+==9886== 
+==9886== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 4 from 4)
+			
+</code></pre>
+<p><em>Listing 8</em></p>
+<p>Let’s now add the Valgrind machinery to instrument the memory pool. The parts that need to be changed are:</p>
+<ol>
+<li>The constructor, to tell Valgrind about the memory pool and to mark it as ‘noaccess’.</li>
+<li>The destructor, to actually perform the leak checks and to tell Valgrind that the memory pool is no longer used.</li>
+<li>The allocator, so that Valgrind knows when a chunk in the pool is used.</li>
+<li>The deallocator, so that Valgrind knows when chunks in the pool are released (Listing 9).</li>
+</ol>
+<pre><code>#include &lt;iostream&gt;
+#include "valgrind/memcheck.h"
+
+class MemPool
+{
+public:
+  MemPool();
+  ~MemPool();
+  int *allocInt();
+  void freeInt(int *ptr);
+private:
+  int *pool;
+  unsigned int freeMap;
+  static const size_t poolSize = 32;
+};
+
+MemPool::MemPool() : pool(new int[poolSize]),
+   freeMap(0U)
+{
+  VALGRIND_MAKE_MEM_NOACCESS(pool,
+     poolSize*sizeof(int));
+  VALGRIND_CREATE_MEMPOOL(pool, 
+     poolSize*sizeof(int), 0);
+}
+
+MemPool::~MemPool()
+{
+  VALGRIND_DO_LEAK_CHECK;
+  VALGRIND_DESTROY_MEMPOOL(pool);
+  delete [] pool;
+}
+int *MemPool::allocInt()
+{
+  for (size_t i = 0; i &lt; poolSize; ++i)
+  {
+    if (!(freeMap &amp; 1U &lt;&lt; i))
+    {
+      freeMap |= 1 &lt;&lt; i;
+      VALGRIND_MEMPOOL_ALLOC(pool, &amp;pool[i],
+      sizeof(int));
+      return &amp;pool[i];
+    }
+  }
+  return 0;
+}
+
+void MemPool::freeInt(int *ptr)
+{
+  for (size_t i = 0; i &lt; poolSize; ++i)
+  {
+    if (ptr == &amp;pool[i])
+      {
+        VALGRIND_MEMPOOL_FREE(pool, ptr);
+           freeMap &amp;= ~(1 &lt;&lt; i);
+        return;
+      }
+  }
+}
+
+int main (int argc, const char * argv[])
+{
+  MemPool mempool;
+  int *ptrs[3];
+  
+  ptrs[0] = mempool.allocInt();
+  ptrs[1] = mempool.allocInt();
+  ptrs[2] = mempool.allocInt();
+
+  mempool.freeInt(ptrs[0]);
+  mempool.freeInt(ptrs[2]);
+}
+
+valgrind -v --leak-check=full--show-reachable=yes ./main
+
+==9971== Searching for pointers to 1 not-freed blocks
+==9971== Checked 180,728 bytes
+==9971== 
+==9971== 4 bytes in 1 blocks are still reachable in loss record 1 of 1
+==9971==    at 0x400C28: MemPool::allocInt() (main.cpp:46)
+==9971==    by 0x400D6C: main (main.cpp:73)
+==9971== 
+==9971== LEAK SUMMARY:
+==9971==    definitely lost: 0 bytes in 0 blocks
+==9971==    indirectly lost: 0 bytes in 0 blocks
+==9971==      possibly lost: 0 bytes in 0 blocks
+==9971==    still reachable: 4 bytes in 1 blocks
+==9971==         suppressed: 0 bytes in 0 blocks
+			
+</code></pre>
+<p><em>Listing 9</em></p>
+<p>Note that the memory ‘leaked’ from the pool is marked as ‘still reachable’ rather than as one of the ‘lost’ categories.</p>
+<p>That wraps it up for memcheck. Before I go, a few production notes. On my Mac (with Mac OS X 10.6.8 on an Intel CPU) I couldn’t get the memory pool example to work. On the Linux install that I used for the same example (openSUSE 11.4) the Valgrind headers were missing and I had to add the valgrind-devel package.</p>
+<p>In my next article, I’ll cover Callgrind, a tool for time profiling applications.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="cachegrind-and-callgrind"><a class="header" href="#cachegrind-and-callgrind">Cachegrind and Callgrind</a></h1>
+<p><em>When your application is slow, you need a profiler. Paul Floyd shows us how callgrind and cachegrind can help.</em></p>
+<p>The good news is that you’ve read my previous two articles on Valgrind’s memcheck tool, and now your application has no memory faults or leaks. The bad news is that your application is too slow and your customers are complaining. What can you do? There are plenty of options, like get faster hardware, better architecture/design of the application, parallelization and ‘code optimization’. Before you do anything like that, you should profile your application. You can use the cachegrind component of Valgrind to do this.</p>
+<p>Let’s take a step back now for a very brief overview of profiling techniques. Profiling comes in several different flavours. It can be intrusive (as in you need to modify your code) or unintrusive (no modification needed). Intrusive profiling is usually the most efficient, if you know where to profile. The catch is that you usually don’t know where to look. Profiling can use instrumented code, either instrumented at compile or link time or on the fly (which is the case for cachegrind and callgrind). Lastly, the profiler can be hardware based, for instance using the performance counters that are a part of Intel CPUs. as used by Intel Vtune. In addition to performing time based profiling, you can also perform memory profiling (for instance, using Valgrind’s massif), I/O profiling and so on.</p>
+<p>Profiling should give a clear picture as to whether there are any significant bottlenecks in your code. If you see that one function is taking up 60% of the time, then it’s a prime candidate for optimization. On the other hand, if you see that no function uses more than a few percent of the time, then you’re probably going to need to look at higher level approaches than code optimization (or else you will have to optimize a lot of code to make a big difference).</p>
+<p>In general, profiling tools will tell you the time spent in each function, inclusive and exclusive of time spent in calls to other functions. They may also tell you the time spent on each line of code. Callgrind and Cachegrind generate output that has a lot in common, like ‘time’ spent per function and line. The main differences are that Callgrind has more information about the callstack whilst cachegrind gives more information about cache hit rates. When you’re using these tools, you’re likely to want to use the GUI that is available to browse the results, KCachegrind. This is not part of Valgrind; as the name implies, it is part of KDE.</p>
+<h2 id="cachegrind"><a class="header" href="#cachegrind">Cachegrind</a></h2>
+<p>Let’s start with a small example (see Listing 1). It’s deliberately bad, and as already noted above, a classic case for using a better algorithm.</p>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;cmath&gt;
+
+bool isPrime(int x)
+{
+  int limit = std::sqrt(x);
+  for (int i = 2; i &lt;= limit; ++i)
+  {
+    if (x % i == 0)
+    {
+      return false;
+    }
+  }
+  return true;
+}
+
+int main()
+{
+  int primeCount = 0;
+  for (int i = 0; i &lt; 1000000; ++i)
+  {
+    if (isPrime(i))
+    {
+      ++primeCount;
+    }
+  }
+}
+			
+</code></pre>
+<p><em>Listing 1</em></p>
+<p>Compiling and running this is easy, just use Valgrind with the <code>--tool=cachegrind</code> option.</p>
+<pre><code>$ g++ -g badprime.cpp -o badprime 
+$ valgrind --tool=cachegrind --log-file=cg.out
+   ./badprime
+</code></pre>
+<p>I measured the time it took to run (in VirtualBox on a 2.8GHz Opteron that’s about 5 years old). Without cachegrind it took 1.3s. Under cachegrind that rose to 12.6s.</p>
+<p>So what do we have. Well, I told Valgrind to send the output to cg.out. Let’s take a look at that (Figure 1).</p>
+<pre><code>==1842== Cachegrind, a cache and branch-prediction profiler
+==1842== Copyright (C) 2002-2011, and GNU GPL'd, by Nicholas Nethercote et al.
+==1842== Using Valgrind-3.7.0 and LibVEX; rerun with -h for copyright info
+==1842== Command: ./badprime
+==1842== Parent PID: 1758
+==1842== 
+==1842== 
+==1842== I   refs:      922,466,825
+==1842== I1  misses:          1,234
+==1842== LLi misses:          1,183
+==1842== I1  miss rate:        0.00%
+==1842== LLi miss rate:        0.00%
+==1842== 
+==1842== D   refs:      359,460,248  (349,345,693 rd   + 10,114,555 wr)
+==1842== D1  misses:          9,112  (      7,557 rd   +      1,555 wr)
+==1842== LLd misses:          6,316  (      5,119 rd   +      1,197 wr)
+==1842== D1  miss rate:         0.0% (        0.0%     +        0.0%  )
+==1842== LLd miss rate:         0.0% (        0.0%     +        0.0%  )
+==1842== 
+==1842== LL refs:            10,346  (      8,791 rd   +      1,555 wr)
+==1842== LL misses:           7,499  (      6,302 rd   +      1,197 wr)
+==1842== LL miss rate:          0.0% (        0.0%     +        0.0%  )
+			
+</code></pre>
+<p><em>Figure 1</em></p>
+<p>Some of this looks a bit familiar. There’s the usual copyright header and the column of <code>== &lt;pid&gt; ==</code> on the left. The part that is specific to cachegrind is the summary of overall performance, counting instruction reads (I refs), 1st level instruction cache misses (I1 misses), last level cache instruction misses (Lli), data reads (D refs), 1st level data cache misses (D1 misses), last level cache data misses (Lld misses) and finally a summary of the last level cache accesses. The information for the data activity is split into read and write parts (no writes for instructions, thankfully!). Why ‘last level’ and not ‘second level’? Valgrind uses a virtual machine, VEX, to execute the application that is being profiled. This is an abstraction of a real CPU, and it uses 2 levels of cache. If your physical CPU has 3 levels of cache, cachegrind will simulate the third level of cache with its second level.</p>
+<p>There’s a further option that you can add to get a bit more information, <code>--branch-sim=yes</code>. If I add that option, then (in addition to adding another second to the run time) there are a couple more lines in the output (Figure 2).</p>
+<pre><code>==2345== 
+==2345== Branches:      139,777,324  (139,773,671 cond +      3,653 ind)
+==2345== Mispredicts:     1,072,599  (  1,072,250 cond +        349 ind)
+==2345== Mispred rate:          0.7% (        0.7%     +        9.5%   )
+			
+</code></pre>
+<p><em>Figure 2</em></p>
+<p>That’s fairly straightforward, the number of branches, branches mispredicted (conditional and indirect branches). Examples of C or C++ code that produces indirect branch machine code are calls through pointers to functions and virtual function calls. Conditional branches are generated for <code>if</code> statements and the conditional ternary operator.</p>
+<p>So far, nothing to get too excited about. In the directory where I ran cachegrind there is now a file cachegrind.out.2345 (where 2345 was the PID when it was executing, as you can see in the branch prediction snippet above). You can control the name of the file that cachegrind generates by using the <code>–cachegrind-out-file</code> option. Here’s a small extract. It’s not meant for human consumption (Figure 3).</p>
+<pre><code>desc: I1 cache:         65536 B, 64 B, 2-way associative
+desc: D1 cache:         65536 B, 64 B, 2-way associative
+desc: LL cache:         1048576 B, 64 B, 16-way associative
+cmd: ./badprime
+events: Ir I1mr ILmr Dr D1mr DLmr Dw D1mw DLmw Bc Bcm Bi Bim
+fl=/build/buildd/eglibc-2.15/csu/../sysdeps/generic/dl-hash.h
+fn=_init
+44 1 0 0 0 0 0 0 0 0 0 0 0 0
+45 1 0 0 0 0 0 0 0 0 0 0 0 0
+46 13 0 0 4 1 0 0 0 0 4 3 0 0
+49 16 0 0 0 0 0 0 0 0 0 0 0 0
+50 8 0 0 0 0 0 0 0 0 0 0 0 0
+63 8 0 0 0 0 0 0 0 0 0 0 0 0
+68 1 0 0 0 0 0 0 0 0 0 0 0 0
+			
+</code></pre>
+<p><em>Figure 3</em></p>
+<p>You can make this slightly more digestible by using <code>cg_annotate</code>. You just need to enter <code>cg_annotate cachegrind.out.&lt;pid&gt;</code> and the output will go to the terminal. Figure 4 is what I got for this example.</p>
+<pre><code>--------------------------------------------------------------------------------
+I1 cache:         65536 B, 64 B, 2-way associative
+D1 cache:         65536 B, 64 B, 2-way associative
+LL cache:         1048576 B, 64 B, 16-way associative
+Command:          ./badprime
+Data file:        cachegrind.out.2345
+Events recorded:  Ir I1mr ILmr Dr D1mr DLmr Dw D1mw DLmw Bc Bcm Bi Bim
+Events shown:     Ir I1mr ILmr Dr D1mr DLmr Dw D1mw DLmw Bc Bcm Bi Bim
+Event sort order: Ir I1mr ILmr Dr D1mr DLmr Dw D1mw DLmw Bc Bcm Bi Bim
+Thresholds:       0.1 100 100 100 100 100 100 100 100 100 100 100 100
+Include dirs:
+User annotated:
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+         Ir  I1mr  ILmr          Dr  D1mr  DLmr         Dw  D1mw  DLmw          Bc       Bcm    Bi Bim
+------------------------------------------------------------------------
+922,466,826 1,234 1,183 349,345,693 7,557 5,119 10,114,555 1,555 1,197 139,773,671 1,072,250 3,653 349  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+         Ir I1mr ILmr          Dr  D1mr  DLmr        Dw  D1mw DLmw          Bc     Bcm    Bi Bim  file:function
+--------------------------------------------------------------------------------
+895,017,739    1    0 340,937,515     0     0 5,000,000     0    0 135,559,306 968,532     0   0  badprime.cpp:isPrime(int)
+ 16,000,000    0    0   5,000,000     0     0 4,000,000     0    0   2,000,000       8     0   0  std::sqrt&lt;int&gt;(int)
+ 10,078,513    2    1   3,078,503     0     0 1,000,003     0    0   2,000,001  94,081     0   0  badprime.cpp:main
+			
+</code></pre>
+<p><em>Figure 4</em></p>
+<p>Still it isn’t very easy to read. You can see the same sort of notation as we saw for the overall summary (I – instruction, D – data and B – branch). I’ve cut the full paths to the file:function part. You can filter and sort the output with the <code>–threshold</code> and <code>–sort</code> options. You can also generate annotated source either with <code>-auto=yes</code> or on a file by file basis by passing the (fully qualified) filename as an argument to <code>cg_annotate</code>. I won’t show an example here as it is rather long. Basically it shows the same information as in the <code>cg_annotate</code> output, but on a line by line basis. Lastly for <code>cg_annotate</code>, if you are using it for code coverage metrics, then you can combine multiple runs using <code>cg_merge</code>.</p>
+<p>As already mentioned, you can use Kcachegrind. This is a fairly standard GUI application for browsing the performance results. It isn’t part of Valgrind, rather it is a component of KDE so you may need to install it separately. If you want to be able to see the funky graphics, you’ll need to have GraphViz installed. Figure 5 is a screen shot showing, on the left, percent of total time per function in descending order. The top 3, as expected, are the awful <code>isPrime</code>, <code>sqrt</code> and <code>main</code> with 99.9% between them. On the top right I’ve selected the Source Code tab, and we can see three lines with percent of time next to them. In this small example, the other tabs aren’t very interesting.</p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/04-cachegrind-callgrind-1.png" alt=""><span class="img-wrapper"><img src="images/04-cachegrind-callgrind-1.png" alt=""></span></label></p>
+<p><em>Figure 5</em></p>
+<p>Most of the navigating can be done by clicking the list of functions in the left pane. You can search for functions and also filter by the following groups – none, ELF object, source file, C++ class and function cycle. The two right panes have similar displays, roughly for displaying information about callers and callees (that is, functions called by the current function). Clicking on the
+<strong>% Relative</strong>
+toggle switches between showing absolute units (e.g., instruction fetches) and the percentage of the total. The drop down box on the top right allows you to display cache hit/miss rates, instruction fetches and cycle estimates.</p>
+<h2 id="callgrind"><a class="header" href="#callgrind">Callgrind</a></h2>
+<p>For an example using callgrind, I downloaded and built a debug version of Icarus Verilog [ <a href="#[Icarus]">Icarus</a> ] and compiled and simulated a Fibonacci calculator [ <a href="#[Fibonacci]">Fibonacci</a> ] with small modifications to make the simulation last longer and exit on completion).</p>
+<p>The commands that I used were:</p>
+<pre><code>  iverilog -o fib fib*.v
+</code></pre>
+<p>for the compilation, and</p>
+<pre><code>  valgrind --tool=callgrind
+  --log-file=callgrind.log vvp ./fib
+</code></pre>
+<p>to profile the simulation.</p>
+<p>Finally</p>
+<pre><code>  kcachegrind callgrind.out.5981
+</code></pre>
+<p>to view the results (see Figure 6).</p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/04-cachegrind-callgrind-2.png" alt=""><span class="img-wrapper"><img src="images/04-cachegrind-callgrind-2.png" alt=""></span></label></p>
+<p><em>Figure 6</em></p>
+<p>This time, there isn’t all of the cache hit/miss rate information, but instead there is far more on the interrelations between functions and time. You can navigate through the functions by double clicking in the call graph.</p>
+<p>In the last snapshot, I show the funky callee map (which I expect will look better in the PDF version of the magazine in colour than in the black and white print magazine). The areas of the rectangles is proportional to the time spent in the function. Very pretty, but when it’s as cluttered as this example, it’s not much use. Both the map and the list are dynamic, and you can click in one and the area or list item will be highlighted in the other. You can also double click to jump to a different function. When you are navigating like this, you can use the back/forwards buttons on the toolbar to navigate in a similar fashion to a web browser, or navigate up the call stack (see Figure 7).</p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/04-cachegrind-callgrind-3.png" alt=""><span class="img-wrapper"><img src="images/04-cachegrind-callgrind-3.png" alt=""></span></label></p>
+<p><em>Figure 7</em></p>
+<p>Callgrind has <code>callgrind_annotate</code> that is a text processor for its output files. This is the callgrind equivalent of <code>cg_annotate</code>, and since the output is very similar, I won’t show it here.</p>
+<h2 id="practical-difficulties"><a class="header" href="#practical-difficulties">Practical difficulties</a></h2>
+<p>One problem that I’ve experienced with callgrind was with differences between the floating point results with and without callgrind. In this case, I encountered numerical instability with callgrind that I didn’t get when running the application natively. This is worse for 32bit x86, where by default code gets generated to use the venerable x87 floating point coprocessor. This uses 10byte (80bit) precision internally. Usually this means that if you have an expression that involves several operations on doubles, the operations will be done at 80bit precision and the result converted back to double precision (8byte, 64bit, required by the C and C++ standards). Valgrind performs the calculations at 64bit precision, so some of the intermediate precision is lost. Even with x64, which by default uses 64bit MMX/SSE for floating point calculations and so shouldn’t have any internal truncation, I’ve still seen examples where the results are slightly different.</p>
+<p>Another problem with big real-world programs is speed. Like all of the Valgrind tools, there is a big overhead in performing the measurement. You can mitigate this by controlling when callgrind performs data collection. The controlling can be done using command line options, using <code>callgrind_control --instr=&lt;on|off&gt;</code> or lastly by attaching gdb and using the monitor commands <code>instrumentation on|off</code>. You can statically control callgrind using Valgrind macros defined in callgrind.h (like those for memcheck that I described in my previous article on ‘Advanced Memcheck’ in
+<em>Overload 110</em>
+). You will probably need to do some profiling of the entire application to get an idea of where you want to concentrate your efforts.</p>
+<p>In part 5 of this series, I’ll be covering Massif, Valgrind’s heap memory profiler.</p>
+<h2 id="references"><a class="header" href="#references">References</a></h2>
+<p>[Fibonacci] <a href="http://www2.engr.arizona.edu/~slysecky/resources/verilog_tutorial.html">http://www2.engr.arizona.edu/~slysecky/resources/verilog_tutorial.html</a></p>
+<p>[Icarus] <a href="http://iverilog.icarus.com/">http://iverilog.icarus.com</a></p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="massif"><a class="header" href="#massif">Massif</a></h1>
+<p><em>Poor performance can be caused by memory usage. Paul Floyd introduces Valgrind’s heap memory profiling tool Massif.</em></p>
+<p>This time there is a bit more good news. You’ve identified your CPU bottlenecks and have ironed them out. But now you have customers complaining that performance is poor when they are using very big projects. When you hear the word ‘big’, you should start thinking ‘memory’.</p>
+<h2 id="using-system-profiling-tools"><a class="header" href="#using-system-profiling-tools">Using system profiling tools</a></h2>
+<p>Before you do any lengthy testing, you can get a quick impression of your application’s memory use by using ‘top’ (or a similar process monitor tool).</p>
+<p>Here I’m running a simulator on a 48Gbyte server. You should be looking at the <code>Mem:</code> and <code>Swap:</code> lines in the header block and the <code>VIRT</code> (virtual memory) and <code>RES</code> (resident memory) in the columns in Figure 1.</p>
+<pre><code>top - 17:21:05 up 9 days,  2:16,  2 users,  load average: 1.09, 1.05, 1.01
+Tasks: 232 total,   2 running, 230 sleeping,   0 stopped,   0 zombie
+Cpu(s): 12.6%us,  0.0%sy,  0.0%ni, 87.4%id,  0.0%wa,  0.0%hi,  0.0%si,  0.0%st
+Mem:  49414760k total, 21724376k used, 27690384k free,   185660k buffers
+Swap: 49151992k total,     2128k used, 49149864k free,  2669128k cached
+
+  PID USER      PR  NI  VIRT  RES  SHR S %CPU %MEM    TIME+  COMMAND
+12733 paulf     20   0 16.5g  16g  22m R 100.0 34.5 159:06.14 sim64.exe
+23657 paulf     20   0 13252 1264  884 R  0.7  0.0   0:02.56 top
+			
+</code></pre>
+<p><em>Figure 1</em></p>
+<p>You can also get an idea what your system is doing by using a tool like <code>vmstat</code> (on UNIX-like systems). If you type “ <code>vmstat 5</code> “ then you’ll sample the system every 5 seconds (with the first line being the average since the system booted). You’ll see something like Figure 2.</p>
+<pre><code>vmstat 5
+procs -----------memory---------- ---swap-- -----io---- --system-- -----cpu-----
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st
+ 1  0   2128 27686448 185312 2667364    0    0     0     3    0    4 11  3 84  1  0
+ 1  0   2128 27686876 185312 2667364    0    0     0     0 1136  134 12  0 88  0  0
+ 1  0   2128 27687488 185312 2667364    0    0     0     0 1088   74 13  0 87  0  0
+			
+</code></pre>
+<p><em>Figure 2</em></p>
+<p><code>swpd</code>, <code>free</code>, <code>buff</code> and <code>cache</code> correspond to similarly named values in the <code>Mem:</code> and <code>Swap:</code> lines of top. When your performance is really poor, then it’s the <code>si</code> and <code>so</code> values that you should look at. They are the amount of memory that is being swapped in and out from disk per second. Swapping is bad news. Disk drives are many orders of magnitude slower than RAM.</p>
+<p>Enough of system profiling, I’m here to write about Valgrind. In particular, Massif, Valgrind’s heap memory profiling tool. Massif will give you an overview of the memory used by your application over time. You can use it to help you to identify where and when your application allocates memory on the heap with a view to either reducing the amount of memory that you allocate or freeing it sooner. It can indicate that you have memory leaks, but it will only tell you about memory use, not memory abuse (like unreachable memory due to pointers going out of scope or being overwritten).</p>
+<p>I’ll start with a very simple example that just allocates and frees some memory (Listing 1).</p>
+<pre><code>// m1.cpp
+#include &lt;unistd.h&gt;
+
+const size_t DATA_SIZE = 100U;
+const size_t BLOCK_SIZE = 1000000;
+
+int main()
+{
+  long **data = new long *[DATA_SIZE];
+
+  for (size_t i = 0; i &lt; DATA_SIZE; ++i)
+  {
+    data[i] = new long[BLOCK_SIZE];
+    // do something with data[i]
+    usleep(100000);
+  }
+  sleep(1);
+
+  for (size_t i = 0; i &lt; DATA_SIZE; ++i)
+  {
+    delete [] data[i];
+  }
+  delete [] data;
+}
+			
+</code></pre>
+<p><em>Listing 1</em></p>
+<p>To select Massif, run valgrind with the <code>--tool=massif</code> option. In this case, since the example uses <code>sleep()</code> and <code>usleep()</code>, I’ll add the <code>--time-unit=ms</code> option, the default being instructions executed. There are further options to profile the stack, control the call context depth recorded and the number of snapshots taken. There isn’t much output to the terminal, just the small piece of header information in Figure 3.</p>
+<pre><code> valgrind --tool=massif --time-unit=ms ./m1
+==12939== Massif, a heap profiler
+==12939== Copyright (C) 2003-2012, and GNU GPL'd, by Nicholas Nethercote
+==12939== Using Valgrind-3.8.1 and LibVEX; rerun with -h for copyright info
+==12939== Command: ./m1
+==12939== 
+==12939==
+			
+</code></pre>
+<p><em>Figure 3</em></p>
+<p>The important information is written to a file named massif.out.<pid> (you can control the file name with the <code>--massif-out-file</code> option). This isn’t really meant for human consumption. For completeness, I’ll include an extract, see Figure 4.</pid></p>
+<pre><code>desc: --time-unit=ms
+cmd: ./m1
+time_unit: ms
+#-----------
+snapshot=0
+#-----------
+time=0
+mem_heap_B=0
+mem_heap_extra_B=0
+mem_stacks_B=0
+heap_tree=empty
+[content deleted]
+#-----------
+snapshot=49
+#-----------
+time=9830
+mem_heap_B=784000800
+mem_heap_extra_B=345752
+mem_stacks_B=0
+heap_tree=detailed
+n2: 784000800 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n0: 784000000 0x400759: main (m1.cpp:12)
+ n0: 800 in 1 place, below massif's threshold (01.00%)
+[more content]
+			
+</code></pre>
+<p><em>Figure 4</em></p>
+<p>The output file is meant to be processed by <code>ms_print</code>. This outputs to the terminal. Firstly, there is a short summary, then there is an ASCII art plot of the memory use as a function of time. Figure 5 is what my example code produces.</p>
+<pre><code>    MB
+763.3^                                                                       #
+     |                                                             ::@:::::::#
+     |                                                           ::: @:      #
+     |                                                       ::::::: @:      #
+     |                                                    :::::: ::: @:      #
+     |                                                 :@::: ::: ::: @:      #
+     |                                             :::::@::: ::: ::: @:      #
+     |                                          ::::: ::@::: ::: ::: @:      #
+     |                                      ::::::::: ::@::: ::: ::: @:      #
+     |                                    :@: ::::::: ::@::: ::: ::: @:      #
+     |                                 ::::@: ::::::: ::@::: ::: ::: @:      #
+     |                             ::::: ::@: ::::::: ::@::: ::: ::: @:      #
+     |                          :::::: : ::@: ::::::: ::@::: ::: ::: @:      #
+     |                      :::::: ::: : ::@: ::::::: ::@::: ::: ::: @:      #
+     |                   :::: :::: ::: : ::@: ::::::: ::@::: ::: ::: @:      #
+     |                ::@: :: :::: ::: : ::@: ::::::: ::@::: ::: ::: @:      #
+     |             :::: @: :: :::: ::: : ::@: ::::::: ::@::: ::: ::: @:      #
+     |          :@@:: : @: :: :::: ::: : ::@: ::::::: ::@::: ::: ::: @:      #
+     |      :::::@ :: : @: :: :::: ::: : ::@: ::::::: ::@::: ::: ::: @:      #
+     |   ::@:: ::@ :: : @: :: :::: ::: : ::@: ::::::: ::@::: ::: ::: @:      #
+   0 +-----------------------------------------------------------------------&gt;s
+     0                                                                   11.13
+			
+</code></pre>
+<p><em>Figure 5</em></p>
+<p>As expected, the memory use rises monotonically for 10 seconds. The application allocates a bit over 800 million bytes, or 762.94MB. That’s quite close to the peak shown in the graph. After this, the <code>ms_print</code> output shows information about snapshots taken during the execution of the application. All of the snapshots show a one line summary of the heap use. By default, every tenth snapshot shows details of where the memory was allocated. Figure 6 is the end of the output from the m1 test application.</p>
+<pre><code> 39          7,825      624,275,992      624,000,800       275,192            0
+99.96% (624,000,800B) (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+-&gt;99.96% (624,000,000B) 0x400759: main (m1.cpp:12)
+| 
+-&gt;00.00% (800B) in 1+ places, all below ms_print's threshold (01.00%)
+
+--------------------------------------------------------------------------------
+  n       time(ms)         total(B)   useful-heap(B) extra-heap(B)    stacks(B)
+--------------------------------------------------------------------------------
+ 40          7,926      632,279,520      632,000,800       278,720            0
+ 41          8,126      648,286,576      648,000,800       285,776            0
+[content deleted]
+ 48          9,530      760,335,968      760,000,800       335,168            0
+ 49          9,830      784,346,552      784,000,800       345,752            0
+99.96% (784,000,800B) (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+-&gt;99.96% (784,000,000B) 0x400759: main (m1.cpp:12)
+| 
+-&gt;00.00% (800B) in 1+ places, all below ms_print's threshold (01.00%)
+
+--------------------------------------------------------------------------------
+  n       time(ms)         total(B)   useful-heap(B) extra-heap(B)    stacks(B)
+--------------------------------------------------------------------------------
+ 50          9,931      792,350,080      792,000,800       349,280            0
+ 51         11,134      800,353,608      800,000,800       352,808            0
+99.96% (800,000,800B) (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+-&gt;99.96% (800,000,000B) 0x400759: main (m1.cpp:12)
+| 
+-&gt;00.00% (800B) in 1+ places, all below ms_print's threshold (01.00%)
+			
+</code></pre>
+<p><em>Figure 6</em></p>
+<p>We can see that the figure for the useful-heap matches what we expect. The extra-heap figure is the memory allocated for book-keeping. In a real world application, there would be an extensive tree of calls displayed showing where memory was allocated and how much (% of total and number of bytes). In this example, everything is done in <code>main()</code>, so there’s not much context to see. Now that we have this information, what do we want to do with it? Generally, two things: try to free memory earlier and try to find more efficient data structures.</p>
+<p>Now, let’s go back to the small example and make some changes to improve the memory use. (See Listing 2.)</p>
+<pre><code>// m2.cpp
+#include &lt;unistd.h&gt;
+
+const size_t DATA_SIZE = 100U;
+const size_t BLOCK_SIZE = 1000000;
+
+int main()
+{
+  long **data = new long *[DATA_SIZE];
+
+  for (size_t i = 0; i &lt; DATA_SIZE; ++i)
+  {
+    data[i] = new long[BLOCK_SIZE];
+    // do something with data[i]
+    usleep(100000);
+    delete [] data[i];
+    usleep(100000);
+  }
+
+  sleep(1);
+
+  delete [] data;
+}
+			
+</code></pre>
+<p><em>Listing 2</em></p>
+<p>Now the memory is freed straight after it is used, rather than all at once at the end of the application. The ASCII art graph now looks like Figure 7.</p>
+<pre><code>    MB
+7.634^#::@@::@::::::@::   @@:::::@@    : @:::     ::::@::    ::::::   :  :    
+     |#: @ : @ : : :@::   @ ::: :@     : @::      ::: @:     :: ::    :  :    
+     |#: @ : @ : : :@::   @ ::: :@     : @::      ::: @:     :: ::    :  :    
+     |#: @ : @ : : :@::   @ ::: :@     : @::      ::: @:     :: ::    :  :    
+     |#: @ : @ : : :@::   @ ::: :@     : @::      ::: @:     :: ::    :  :    
+     |#: @ : @ : : :@::   @ ::: :@     : @::      ::: @:     :: ::    :  :    
+     |#: @ : @ : : :@::   @ ::: :@     : @::      ::: @:     :: ::    :  :    
+     |#: @ : @ : : :@::   @ ::: :@     : @::      ::: @:     :: ::    :  :    
+     |#: @ : @ : : :@::   @ ::: :@     : @::      ::: @:     :: ::    :  :    
+     |#: @ : @ : : :@::   @ ::: :@     : @::      ::: @:     :: ::    :  :    
+     |#: @ : @ : : :@::   @ ::: :@     : @::      ::: @:     :: ::    :  :    
+     |#: @ : @ : : :@::   @ ::: :@     : @::      ::: @:     :: ::    :  :    
+     |#: @ : @ : : :@::   @ ::: :@     : @::      ::: @:     :: ::    :  :    
+     |#: @ : @ : : :@::   @ ::: :@     : @::      ::: @:     :: ::    :  :    
+     |#: @ : @ : : :@::   @ ::: :@     : @::      ::: @:     :: ::    :  :    
+     |#: @ : @ : : :@::   @ ::: :@     : @::      ::: @:     :: ::    :  :    
+     |#: @ : @ : : :@::   @ ::: :@     : @::      ::: @:     :: ::    :  :    
+     |#: @ : @ : : :@::   @ ::: :@     : @::      ::: @:     :: ::    :  :    
+     |#: @ : @ : : :@::   @ ::: :@     : @::      ::: @:     :: ::    :  :    
+     |#: @ : @ : : :@::   @ ::: :@     : @::      ::: @:     :: ::    :  :    
+   0 +-----------------------------------------------------------------------&gt;s
+     0                                                                   21.15
+			
+</code></pre>
+<p><em>Figure 7</em></p>
+<p>Notice that the peaks where memory is allocated are not evenly spaced. This is an artefact of the sampling, and if your application does a lot of allocation and freeing, you may need to play with the <code>--detailed-freq</code> or <code>--max-snapshots</code> options.</p>
+<p>As an alternative to the ASCII art, there is a separate tool, ‘massif-visualizer’ (Figure 8).</p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/05-massif-4.png" alt=""><span class="img-wrapper"><img src="images/05-massif-4.png" alt=""></span></label></p>
+<p><em>Figure 8</em></p>
+<p>I installed massif-visualizer on Kubuntu with the package manager. It wasn’t available in the package manager of openSUSE, and I had problems with Cmake dependencies when trying to build it from source. The GUI, on top of being a bit prettier than the ASCII drawings, allows you to interact with the snapshots. However, it does not show stack memory if you use the <code>--stacks=yes</code> option. This leads to an example that does use stack profiling. Listing 3 is the code (from Bertrans Meyer’s
+<em>A Touch of Class</em>
+, p. 477, translated from Eiffel to C++). This is a nice example of stack use that is hard to analyze.</p>
+<pre><code>// bizarre.cpp
+#include &lt;iostream&gt;
+#include &lt;cassert&gt;
+
+using std::cout;
+
+long int bizarre(long int n)
+{
+  assert(n &gt;= 1);
+  if (n == 1)
+  {
+    return n;
+  }
+  else if (0L == n%2L)
+  {
+    return bizarre(n/2L);
+  }
+  else
+  {
+    return bizarre((3L*n + 1L)/2L);
+  }
+}
+
+int main()
+{
+  for (long int i = 1L; i &lt; 200000000L; ++i)
+  {
+    bizarre(i);
+  }
+}
+			
+</code></pre>
+<p><em>Listing 3</em></p>
+<p>Profiling this with <code>valgrind --tool=massif --stacks=yes./bizarre</code> gives Figure 9.</p>
+<pre><code>   KB
+18.77^                     #                                                  
+     |                     #                                                  
+     |                     #                                                  
+     |                     #                                                  
+     |                     #                                                  
+     |                     #                                                  
+     |    @                #                                                  
+     |    @                #                                                  
+     |    @                #                                                  
+     |    @                #                                                  
+     |    @                #                                                  
+     |    @                #                                                  
+     |    @                #                                                  
+     |    @                #                                                  
+     |    @                #                                        :    :    
+     |    @                #                                        :  :::  ::
+     |    @                #       ::                      :  @@    :  ::: :::
+     |    @  ::    ::: ::: #       :  :::    :: :  :: @@ :::  @ ::  :::::::@::
+     |    @  : :@@:::  ::  #     :::  :: ::: :  :  :  @ @: :  @ ::  : :::::@:@
+     |   :@: : :@ :::  ::  #:::: ::: ::: : :::  : :: :@ @: :::@ ::  : :::::@:@
+   0 +-----------------------------------------------------------------------&gt;Gi
+     0                                                                   548.2
+			
+</code></pre>
+<p><em>Figure 9</em></p>
+<p>In one last example, let’s see what happens if we use some low level allocation like mmap. (Listing 4.)</p>
+<pre><code>// m3.cpp
+#include &lt;unistd.h&gt;
+#include &lt;sys/mman.h&gt;
+
+const size_t DATA_SIZE = 100U;
+const size_t BLOCK_SIZE = 1000000;
+
+int main()
+{
+  long **data = new long *[DATA_SIZE];
+
+  for (size_t i = 0; i &lt; DATA_SIZE; ++i)
+  {
+    data[i] = reinterpret_cast&lt;long *&gt;(mmap(NULL,
+       BLOCK_SIZE*sizeof(long),
+       PROT_READ | PROT_WRITE,
+       MAP_SHARED | MAP_ANONYMOUS, -1, 0));
+    // do something with data[i]
+    usleep(100000);
+  }
+
+  sleep(1);
+
+  for (size_t i = 0; i &lt; DATA_SIZE; ++i)
+  {
+    munmap(data[i], BLOCK_SIZE*sizeof(long));
+  }
+
+  delete [] data;
+}
+			
+</code></pre>
+<p><em>Listing 4</em></p>
+<p>With this, all I see is the memory allocated for ‘data’. (I haven’t included it here as it’s just an ASCII rectangle showing 808 bytes allocated and a time of 11.14s). Where have the other 763MB gone? By default, massif does not trace memory allocated in low level functions like mmap. If you want to see that memory (which might be the case if you are using a custom allocator that is based on mmap), then you will need to add the <code>--pages-as-heap=yes</code> option. If I add this option to the above example, then I see all of the memory being allocated (in fact, 777.5MB, since it now includes memory allocated when loading the application).</p>
+<p>Note that normally on Linux, glibc will use mmap for malloc requests to allocate above a certain threshold, but Valgrind intercepts the call to malloc, so there is no need to use <code>--pages-as-heap</code> unless you are using mmap directly.</p>
+<p>That just about wraps up this installment. As you can see, Massif is straightforward to use and it presents a simple view of the memory use of your application.</p>
+<p>In my next article, I’ll cover two Valgrind tools for detecting thread hazards, Helgrind and DRD.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="helgrind-and-drd"><a class="header" href="#helgrind-and-drd">Helgrind and DRD</a></h1>
+<p><em>Debugging multi-threaded code is hard. Paul Floyd uses Helgrind and DRD to find deadlocks and race conditions.</em></p>
+<p>The marketing department has promised a multithreaded version of your application, which was designed ten years before threads were available in commercial OSes [ <a href="#no-bugs">No Bugs</a> ]. So you use Callgrind [ <a href="#callgrind-1">callgrind</a> ] to identify your program’s hotspots and set about retrofitting threads to the code. You know a bit about threads, and manage to get a decent speed up. Unfortunately, the results are intermittently incorrect and the program occasionally locks up. Because the problems seem non-deterministic, they are hard to debug. What to do? Valgrind to the rescue, again. Valgrind includes not one but two tools for diagnosing thread hazards, Helgrind and DRD. Why two? They perform substantially the same work, but Helgrind tends to produce output that is easier to interpret whilst DRD tends to have better performance. DRD means Data Race Detector and I’m not sure where the name Helgrind comes from, maybe it just fits in with the other -grind suffixes.</p>
+<p>Both tools work with pthreads and Qt 4 threads (not yet Qt 5, but that should be in Valgrind 3.9 and I believe it is in the current development version of Valgrind under Subversion). In order to detect hazards they record memory access ordering and also thread locking. If you use some other threading library or write your own threading functions then you will need to write your own wrappers in order to be able to use these tools.</p>
+<p>Since I’ve mentioned Qt, that leads me to a slight digression on C++ and dynamic libraries. In general, Valgrind tools intercept various C library calls like <code>malloc</code>. In the case of C++, that interception has to be done with the mangled symbols. Valgrind also needs to know the soname of the containing dynamic library (the soname is the library name registered within the library file). With Qt 5, libQt4Core.so became, unsurprisingly, libQt5Core.so.</p>
+<p>I will assume that you have a working knowledge of programming with threads. See <a href="#threads-references">threads references</a> if you need a refresher. In this article, I’ll use simple examples of API misuse, race conditions and deadlock.</p>
+<p>The basic mechanisms used for the tools are to record reads and writes at the machine code emulation level plus to intercept calls to the thread synchronization functions. The relative order of reads and writes on different threads can be analysed and if they are not within appropriate synchronization barriers, an error is detected. Locking is not inferred from the machine code, which is why interception is required.</p>
+<p>I’ll start with a noddy example of pthreads abuse (see Listing 1).</p>
+<pre><code>// noddy.cpp
+#include &lt;pthread.h&gt;
+pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
+
+int main()
+{
+  pthread_mutex_unlock(&amp;mutex);
+}
+			
+</code></pre>
+<p><em>Listing 1</em></p>
+<p>You can’t get much easier than that, example wise. The command line is equally easy:</p>
+<pre><code>  valgrind --tool=helgrind -v --log-file=hg.log
+  ./noddy
+</code></pre>
+<p>The resulting log file starts with about 70 lines of information about Valgrind, shared libraries and symbols. I won’t include it here. The important part is shown in Figure 1.</p>
+<pre><code>==2573== ---Thread-Announcement------------------------------------------
+==2573==
+==2573== Thread #1 is the program's root thread
+==2573==
+==2573== ----------------------------------------------------------------
+==2573==
+==2573== Thread #1 unlocked an invalid lock at 0x601040
+==2573==    at 0x4C2EDBE: pthread_mutex_unlock (hg_intercepts.c:609)
+==2573==    by 0x400659: main (noddy.cpp:6)
+			
+</code></pre>
+<p><em>Figure 1</em></p>
+<p>So we know which thread we’re on, and we’re informed of the misuse of <code>pthread_mutex_unlock</code>.</p>
+<p>Let’s run the same example with DRD (see Figure B):</p>
+<pre><code>  valgrind --tool=drd -v --log-file=drd.log ./noddy
+</code></pre>
+<p>The output is a little bit terser (see Figure 2), but the same information is there.</p>
+<pre><code>==2570== The object at address 0x601040 is not a mutex.
+==2570==    at 0x4C3180E: pthread_mutex_unlock (drd_pthread_intercepts.c:703)
+==2570==    by 0x400659: main (noddy.cpp:6)
+			
+</code></pre>
+<p><em>Figure 2</em></p>
+<p>Next up an example with a race condition. Basically this uses a usleep to pretend to do some work [with the nice property that Valgrind sleeps at the same speed as the application running at full speed]. However, there’s a static variable in the third file that I accidentally ‘forgot’. When I run the application, I usually get the correct result, but about a quarter of the time the result is 1 or 2 too low (see main.cpp in Listing 2, worker.cpp in Listing 3 and other.cpp in Listing 4).</p>
+<pre><code>// main.cpp
+#include &lt;pthread.h&gt;
+#include &lt;iostream&gt;
+
+void* worker_thread(void* in);
+int backdoor();
+
+int main()
+{
+  pthread_t t1, t2;
+  pthread_create(&amp;t1, 0, worker_thread,
+     reinterpret_cast&lt;void*&gt;(7));
+  pthread_create(&amp;t2, 0, worker_thread,
+    reinterpret_cast&lt;void*&gt;(13));
+
+  pthread_join(t1, 0);
+  pthread_join(t2, 0);
+
+  std::cout &lt;&lt; "Forgotten static is "
+            &lt;&lt; backdoor() &lt;&lt; " ought to be "
+            &lt;&lt; 1000000/7 + 1000000/13 + 2 &lt;&lt; "\n";
+}
+			
+</code></pre>
+<p><em>Listing 2</em></p>
+<pre><code>// worker.cpp
+void other_work(int n, int i);
+
+void* worker_thread(void* in)
+{
+  int number = reinterpret_cast&lt;long&gt;(in);
+  for (int i = 0; i &lt; 1000000; ++i)
+  {
+    other_work(number, i);
+  }
+  return 0;
+}
+			
+</code></pre>
+<p><em>Listing 3</em></p>
+<pre><code>// other.cpp
+#include &lt;unistd.h&gt;
+
+static int forget_me_not;
+
+void other_work(int n, int i)
+{
+  if (i % n == 0)
+  {
+    ++forget_me_not;
+  }
+  else
+  {
+    ::usleep(1);
+  }
+}
+
+int backdoor()
+{
+  return forget_me_not;
+}
+			
+</code></pre>
+<p><em>Listing 4</em></p>
+<p>This is a simple example of omission to protect some shared resource from threaded write access. In real world problems, the problem could also be inappropriate protection, such as a write within a section that is only protected by a read lock.</p>
+<p>Now let’s run Helgrind.</p>
+<pre><code> valgrind --tool=helgrind -v    --log-file=helgrind.log ./test
+</code></pre>
+<p>Then it tells us about the number of threads created. Two, as expected (see Figure 3).</p>
+<pre><code>==2678== ---Thread-Announcement------------------------------------------
+==2678==
+==2678== Thread #3 was created
+==2678==    at 0x594928E: clone (in /lib64/libc-2.15.so)
+==2678==    by 0x4E3BFF4: do_clone.constprop.4 (in /lib64/libpthread-2.15.so)
+==2678==    by 0x4E3D468: pthread_create@@GLIBC_2.2.5 (in /lib64/libpthread-2.15.so)
+==2678==    by 0x4C2E27F: pthread_create_WRK (hg_intercepts.c:255)
+==2678==    by 0x4C2E423: pthread_create@* (hg_intercepts.c:286)
+==2678==    by 0x400A6A: main (main.cpp:11)
+==2678==
+==2678== ---Thread-Announcement------------------------------------------
+==2678==
+==2678== Thread #2 was created
+==2678==    at 0x594928E: clone (in /lib64/libc-2.15.so)
+==2678==    by 0x4E3BFF4: do_clone.constprop.4 (in /lib64/libpthread-2.15.so)
+==2678==    by 0x4E3D468: pthread_create@@GLIBC_2.2.5 (in /lib64/libpthread-2.15.so)
+==2678==    by 0x4C2E27F: pthread_create_WRK (hg_intercepts.c:255)
+==2678==    by 0x4C2E423: pthread_create@* (hg_intercepts.c:286)
+==2678==    by 0x400A4F: main (main.cpp:10)
+==2678==
+			
+</code></pre>
+<p><em>Figure 3</em></p>
+<p>So far so good. Then it detects a possible data race (see Figure 4).</p>
+<pre><code>==2678== ----------------------------------------------------------------
+==2678==
+==2678== Possible data race during read of size 4 at 0x602198 by thread #3
+==2678== Locks held: none
+==2678==    at 0x400B5B: other_work(int, int) (other.cpp:9)
+==2678==    by 0x400BAE: worker_thread(void*) (worker.cpp:8)
+==2678==    by 0x4C2E40C: mythread_wrapper (hg_intercepts.c:219)
+==2678==    by 0x4E3CE0D: start_thread (in /lib64/libpthread-2.15.so)
+==2678==    by 0x59492CC: clone (in /lib64/libc-2.15.so)
+==2678==
+==2678== This conflicts with a previous write of size 4 by thread #2
+==2678== Locks held: none
+==2678==    at 0x400B64: other_work(int, int) (other.cpp:9)
+			
+</code></pre>
+<p><em>Figure 4</em></p>
+<p>Now, when it says ‘possible’, don’t fool yourself into thinking ‘oh, that will never happen’. If the threads run for long enough simultaneously, the chances are that it will. However, there is some chance that you might be lucky. Since Valgrind uses an abstract model for the emulation, it isn’t always identical to the underlying CPU. In particular, Intel/AMD perform less reordering than platforms like POWER which can perform stores out of order. So whilst there may be no error on Intel, the same code could could fail on POWER.</p>
+<p>In this case, it is a read/write hazard. There is also a write/write hazard (I’ll just show the top of the stack for brevity in Figure 5).</p>
+<pre><code>==2678== Possible data race during write of size 4 at 0x602198 by thread #3
+==2678== Locks held: none
+			
+</code></pre>
+<p><em>Figure 5</em></p>
+<p>The log ends with a summary of the test.</p>
+<p>Now the same test, but using DRD.</p>
+<pre><code>valgrind --tool=drd -v --log-file=drd.log ./test
+</code></pre>
+<p>This generates similar header information and again detects the two read/write and write/write race conditions (only the read/write one shown in Figure 6).</p>
+<pre><code>==2669== Thread 3:
+==2669== Conflicting load by thread 3 at 0x00602198 size 4
+==2669==    at 0x400B5B: other_work(int, int) (other.cpp:9)
+==2669==    by 0x400BAE: worker_thread(void*) (worker.cpp:8)
+==2669==    by 0x4C2E2A4: vgDrd_thread_wrapper (drd_pthread_intercepts.c:355)
+==2669==    by 0x4E47E0D: start_thread (in /lib64/libpthread-2.15.so)
+==2669==    by 0x59542CC: clone (in /lib64/libc-2.15.so)
+==2669== Allocation context: BSS section of /home/paulf/vg_thread/test
+==2669== Other segment start (thread 2)
+==2669==    at 0x4C3180E: pthread_mutex_unlock (drd_pthread_intercepts.c:703)
+==2669==    by 0x4C2E29E: vgDrd_thread_wrapper (drd_pthread_intercepts.c:236)
+==2669==    by 0x4E47E0D: start_thread (in /lib64/libpthread-2.15.so)
+==2669==    by 0x59542CC: clone (in /lib64/libc-2.15.so)
+==2669== Other segment end (thread 2)
+==2669==    at 0x5925CAD: ??? (in /lib64/libc-2.15.so)
+==2669==    by 0x594E6B3: usleep (in /lib64/libc-2.15.so)
+==2669==    by 0x400B75: other_work(int, int) (other.cpp:13)
+==2669==    by 0x400BAE: worker_thread(void*) (worker.cpp:8)
+==2669==    by 0x4C2E2A4: vgDrd_thread_wrapper (drd_pthread_intercepts.c:355)
+==2669==    by 0x4E47E0D: start_thread (in /lib64/libpthread-2.15.so)
+==2669==    by 0x59542CC: clone (in /lib64/libc-2.15.so)
+			
+</code></pre>
+<p><em>Figure 6</em></p>
+<p>There are two differences with Helgrind. Firstly, it tells us where the conflicting memory was allocated (in this case, BSS, a file static variable). The first location is given precisely, but the second one only gives a starting and ending range. In this case, between the start of the thread and line 13 of other.cpp.</p>
+<p>For my final example which illustrates deadlock, I’ll use Qt 4 this time. Deadlock occurs when you have cycles in the graph that represents your lock/unlock states, or conversely, if your lock/unlock states form a tree, you won’t have any deadlocks. This is described in [ <a href="#correct-parallel-algorithms">correct parallel algorithms</a> ]. If you have two or more locks, then always lock/unlock them in the same order. You won’t have any deadlocks, though you may get thread starvation, a lot of contention and poor performance. Figure 7 shows how opposite lock orders create a cycle.</p>
+<figure class="figure">
+<img src="images/06-helgrind-and-drd-1.svg" alt="Lock-order diagram: Thread 1 locks mutex m1 then waits for m2 while Thread 2 locks m2 then waits for m1, closing a red deadlock cycle.">
+<figcaption><span class="fig-title">Figure 7: Deadlock from opposite lock order</span>
+Two threads acquiring the same two mutexes in opposite orders form a wait cycle that neither can escape.</figcaption>
+</figure>
+<p>There are several ways of creating threads with Qt and I’ll use inheritance for simplicity. I’m using explicit locks and unlocks in order to make the deadlocking more obvious. In practice, I’d recommend using QmutexLocker as it will make your code shorter and safer (see Listing 5).</p>
+<pre><code>// main.cpp
+#include &lt;QThread&gt;
+#include &lt;QMutex&gt;
+#include &lt;iostream&gt;
+
+QMutex m1;
+static int resource1;
+
+QMutex m2;
+static int resource2;
+
+class MyThread1 : public QThread
+{
+public:
+  void run();
+};
+
+static int LOOPS = 10000;
+
+void MyThread1::run()
+{
+  for (int i = 1; i &lt; LOOPS; ++i)
+  {
+    m1.lock();
+    usleep(10);
+    m2.lock();
+    if (resource1 % 3)
+      ++resource2;
+    usleep(10);
+    m2.unlock();
+    m1.unlock();
+  }
+}
+class MyThread2 : public QThread
+{
+public:
+  void run();
+};
+
+void MyThread2::run()
+{
+  for (int i = 1; i &lt; LOOPS; ++i)
+  {
+    m2.lock();
+    usleep(10);
+    m1.lock();
+    if (resource2 % 2 == 0)
+      ++resource1;
+    usleep(10);
+    m1.unlock();
+    m2.unlock();
+  }
+}
+
+int main()
+{
+  MyThread1 t1;
+  MyThread2 t2;
+
+  t1.run();
+  t2.run();
+
+  t1.wait();
+  t2.wait();
+
+}
+			
+</code></pre>
+<p><em>Listing 5</em></p>
+<p>Let’s run that with Helgrind. I built it using Qt Creator, which made a funky directory for me</p>
+<pre><code>  valgrind  --tool=helgrind -v --log-file=qthg.log
+ ./QtExample-build-desktop-Qt_4_8_1_in_PATH__
+System__Debug/QtExample
+</code></pre>
+<p>Figure 8 shows the output from Helgrind.</p>
+<pre><code>==13045== Thread #1: lock order "0x602160 before 0x602168" violated
+==13045==
+==13045== Observed (incorrect) order is: acquisition of lock at 0x602168
+==13045==    at 0x4C2CA24: QMutex_lock_WRK (hg_intercepts.c:2058)
+==13045==    by 0x4C30715: QMutex::lock() (hg_intercepts.c:2067)
+==13045==    by 0x401228: MyThread2::run() (main.cpp:44)
+==13045==    by 0x4012C5: main (main.cpp:61)
+==13045==
+==13045==  followed by a later acquisition of lock at 0x602160
+==13045==    at 0x4C2CA24: QMutex_lock_WRK (hg_intercepts.c:2058)
+==13045==    by 0x4C30715: QMutex::lock() (hg_intercepts.c:2067)
+==13045==    by 0x40123C: MyThread2::run() (main.cpp:46)
+==13045==    by 0x4012C5: main (main.cpp:61)
+==13045==
+==13045== Required order was established by acquisition of lock at 0x602160
+==13045==    at 0x4C2CA24: QMutex_lock_WRK (hg_intercepts.c:2058)
+==13045==    by 0x4C30715: QMutex::lock() (hg_intercepts.c:2067)
+==13045==    by 0x40118A: MyThread1::run() (main.cpp:23)
+==13045==    by 0x4012B9: main (main.cpp:60)
+==13045==
+==13045==  followed by a later acquisition of lock at 0x602168
+==13045==    at 0x4C2CA24: QMutex_lock_WRK (hg_intercepts.c:2058)
+==13045==    by 0x4C30715: QMutex::lock() (hg_intercepts.c:2067)
+==13045==    by 0x40119E: MyThread1::run() (main.cpp:25)
+==13045==    by 0x4012B9: main (main.cpp:60)
+			
+</code></pre>
+<p><em>Figure 8</em></p>
+<p>There is a first error that is a false positive. See https://bugs.kde.org/show_bug.cgi?id=307082 which says that pthread_cont_init is not handled, while the second error is the deadlock.</p>
+<p>DRD does not detect any error with this example. Unfortunately I’ve run out of time to get an explanation for this article.</p>
+<p>So, in summary, multithreaded programming is difficult to debug, but Valgrind can make it easier.</p>
+<p>In this series I’ve covered the main tools that make up Valgrind. However, there’s still more. Valgrind contains a few experimental tools like checking stack and global variables and a data access profiler. Even after that there is still more. Since Valgrind is open source, there are several third party extensions available, most notably including support for Wine and another variation on thread checking, ThreadSanitizer [ <a href="#thread-sanitizer">thread sanitizer</a> ]. I have no experience with them – yet.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="references-1"><a class="header" href="#references-1">References</a></h1>
+<p><a id="callgrind-1"></a></p>
+<p>[ callgrind]
+<em>Overload</em>
+111, ‘Valgrind Part 4: Cachegrind and Callgrind’, Paul Floyd</p>
+<p><a id="correct-parallel-algorithms"></a></p>
+<p>[correct parallel algorithms]
+<em>Overload</em>
+111, ‘A DSEL for Addressing the Problems Posed by Parallel Architectures’, Jason McGuiness and Colin Egan</p>
+<p><a id="no-bugs"></a></p>
+<p>[No Bugs] They didn’t listen to ‘No Bugs’ bunny.
+<em>Overload</em>
+97, ‘Single-Threading: Back to the Future?’ and
+<em>Overload</em>
+98, ‘Single-Threading: Back to the Future? Part 2’, Sergey Ignatchenko</p>
+<p><a id="thread-sanitizer"></a></p>
+<p>[thread sanitizer] <a href="http://code.google.com/p/data-race-test/wiki/ThreadSanitizer">http://code.google.com/p/data-race-test/wiki/ThreadSanitizer</a></p>
+<p><a id="threads-references"></a></p>
+<p>[threads references]</p>
+<ol>
+<li></li>
+</ol>
+<p><em>Multithreaded Programming With Pthreads</em>
+, (ISBN 10: 0136807291 / ISBN 13: 9780136807292), Lewis, Bil, Berg, Daniel J., Sun Microsystems Press</p>
+<ol start="2">
+<li></li>
+</ol>
+<p><em>Programming with POSIX Threads</em>
+, (ISBN-10: 0201633922 / ISBN-13: 978-0201633924), David R. Butenhof, Addison-Wesley Professional</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+        <!-- Livereload script (if served using the cli tool) -->
+        <script>
+            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
+            const socket = new WebSocket(wsAddress);
+            socket.onmessage = function (event) {
+                if (event.data === "reload") {
+                    socket.close();
+                    location.reload();
+                }
+            };
+
+            window.onbeforeunload = function() {
+                socket.close();
+            }
+        </script>
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+        <script>
+        window.addEventListener('load', function() {
+            window.setTimeout(window.print, 100);
+        });
+        </script>
+
+
+    </div>
+    </body>
+</html>

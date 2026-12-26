@@ -2,13 +2,13 @@
 
 *Debugging multi-threaded code is hard. Paul Floyd uses Helgrind and DRD to find deadlocks and race conditions.*
 
-The marketing department has promised a multithreaded version of your application, which was designed ten years before threads were available in commercial OSes [ [No Bugs](#[No%20Bugs]) ]. So you use Callgrind [ [callgrind](#[callgrind]) ] to identify your program’s hotspots and set about retrofitting threads to the code. You know a bit about threads, and manage to get a decent speed up. Unfortunately, the results are intermittently incorrect and the program occasionally locks up. Because the problems seem non-deterministic, they are hard to debug. What to do? Valgrind to the rescue, again. Valgrind includes not one but two tools for diagnosing thread hazards, Helgrind and DRD. Why two? They perform substantially the same work, but Helgrind tends to produce output that is easier to interpret whilst DRD tends to have better performance. DRD means Data Race Detector and I’m not sure where the name Helgrind comes from, maybe it just fits in with the other -grind suffixes.
+The marketing department has promised a multithreaded version of your application, which was designed ten years before threads were available in commercial OSes [ [No Bugs](07-references.md#no-bugs) ]. So you use Callgrind [ [callgrind](07-references.md#callgrind) ] to identify your program’s hotspots and set about retrofitting threads to the code. You know a bit about threads, and manage to get a decent speed up. Unfortunately, the results are intermittently incorrect and the program occasionally locks up. Because the problems seem non-deterministic, they are hard to debug. What to do? Valgrind to the rescue, again. Valgrind includes not one but two tools for diagnosing thread hazards, Helgrind and DRD. Why two? They perform substantially the same work, but Helgrind tends to produce output that is easier to interpret whilst DRD tends to have better performance. DRD means Data Race Detector and I’m not sure where the name Helgrind comes from, maybe it just fits in with the other -grind suffixes.
 
 Both tools work with pthreads and Qt 4 threads (not yet Qt 5, but that should be in Valgrind 3.9 and I believe it is in the current development version of Valgrind under Subversion). In order to detect hazards they record memory access ordering and also thread locking. If you use some other threading library or write your own threading functions then you will need to write your own wrappers in order to be able to use these tools.
 
 Since I’ve mentioned Qt, that leads me to a slight digression on C++ and dynamic libraries. In general, Valgrind tools intercept various C library calls like `malloc`. In the case of C++, that interception has to be done with the mangled symbols. Valgrind also needs to know the soname of the containing dynamic library (the soname is the library name registered within the library file). With Qt 5, libQt4Core.so became, unsurprisingly, libQt5Core.so.
 
-I will assume that you have a working knowledge of programming with threads. See [threads references] if you need a refresher. In this article, I’ll use simple examples of API misuse, race conditions and deadlock.
+I will assume that you have a working knowledge of programming with threads. See [threads references](07-references.md#threads-references) if you need a refresher. In this article, I’ll use simple examples of API misuse, race conditions and deadlock.
 
 The basic mechanisms used for the tools are to record reads and writes at the machine code emulation level plus to intercept calls to the thread synchronization functions. The relative order of reads and writes on different threads can be analysed and if they are not within appropriate synchronization barriers, an error is detected. Locking is not inferred from the machine code, which is why interception is required.
 
@@ -254,7 +254,13 @@ This generates similar header information and again detects the two read/write a
 
 There are two differences with Helgrind. Firstly, it tells us where the conflicting memory was allocated (in this case, BSS, a file static variable). The first location is given precisely, but the second one only gives a starting and ending range. In this case, between the start of the thread and line 13 of other.cpp.
 
-For my final example which illustrates deadlock, I’ll use Qt 4 this time. Deadlock occurs when you have cycles in the graph that represents your lock/unlock states, or conversely, if your lock/unlock states form a tree, you won’t have any deadlocks. This is described in [ [correct parallel algorithms](#[correct%20parallel%20algorithms]) ]. If you have two or more locks, then always lock/unlock them in the same order. You won’t have any deadlocks, though you may get thread starvation, a lot of contention and poor performance.
+For my final example which illustrates deadlock, I’ll use Qt 4 this time. Deadlock occurs when you have cycles in the graph that represents your lock/unlock states, or conversely, if your lock/unlock states form a tree, you won’t have any deadlocks. This is described in [ [correct parallel algorithms](07-references.md#correct-parallel-algorithms) ]. If you have two or more locks, then always lock/unlock them in the same order. You won’t have any deadlocks, though you may get thread starvation, a lot of contention and poor performance. Figure 7 shows how opposite lock orders create a cycle.
+
+<figure class="figure">
+<img src="images/06-helgrind-and-drd-1.svg" alt="Lock-order diagram: Thread 1 locks mutex m1 then waits for m2 while Thread 2 locks m2 then waits for m1, closing a red deadlock cycle.">
+<figcaption><span class="fig-title">Figure 7: Deadlock from opposite lock order</span>
+Two threads acquiring the same two mutexes in opposite orders form a wait cycle that neither can escape.</figcaption>
+</figure>
 
 There are several ways of creating threads with Qt and I’ll use inheritance for simplicity. I’m using explicit locks and unlocks in order to make the deadlocking more obvious. In practice, I’d recommend using QmutexLocker as it will make your code shorter and safer (see Listing 5).
 
@@ -338,7 +344,7 @@ Let’s run that with Helgrind. I built it using Qt Creator, which made a funky 
 System__Debug/QtExample
 ```
 
-Figure 7 shows the output from Helgrind.
+Figure 8 shows the output from Helgrind.
 
 ```
 ==13045== Thread #1: lock order "0x602160 before 0x602168" violated
@@ -369,7 +375,7 @@ Figure 7 shows the output from Helgrind.
 			
 ```
 
-*Figure 7*
+*Figure 8*
 
 There is a first error that is a false positive. See https://bugs.kde.org/show\_bug.cgi?id=307082 which says that pthread\_cont\_init is not handled, while the second error is the deadlock.
 
@@ -377,32 +383,5 @@ DRD does not detect any error with this example. Unfortunately I’ve run out of
 
 So, in summary, multithreaded programming is difficult to debug, but Valgrind can make it easier.
 
-In this series I’ve covered the main tools that make up Valgrind. However, there’s still more. Valgrind contains a few experimental tools like checking stack and global variables and a data access profiler. Even after that there is still more. Since Valgrind is open source, there are several third party extensions available, most notably including support for Wine and another variation on thread checking, ThreadSanitizer [ [thread sanitizer](#[thread%20sanitizer]) ]. I have no experience with them – yet.
+In this series I’ve covered the main tools that make up Valgrind. However, there’s still more. Valgrind contains a few experimental tools like checking stack and global variables and a data access profiler. Even after that there is still more. Since Valgrind is open source, there are several third party extensions available, most notably including support for Wine and another variation on thread checking, ThreadSanitizer [ [thread sanitizer](07-references.md#thread-sanitizer) ]. I have no experience with them – yet.
 
-## References
-
-[ callgrind]
-*Overload*
-111, ‘Valgrind Part 4: Cachegrind and Callgrind’, Paul Floyd
-
-[correct parallel algorithms]
-*Overload*
-111, ‘A DSEL for Addressing the Problems Posed by Parallel Architectures’, Jason McGuiness and Colin Egan
-
-[No Bugs] They didn’t listen to ‘No Bugs’ bunny.
-*Overload*
-97, ‘Single-Threading: Back to the Future?’ and
-*Overload*
-98, ‘Single-Threading: Back to the Future? Part 2’, Sergey Ignatchenko
-
-[thread sanitizer] <http://code.google.com/p/data-race-test/wiki/ThreadSanitizer>
-
-[threads references]
-
-1.
-*Multithreaded Programming With Pthreads*
-, (ISBN 10: 0136807291 / ISBN 13: 9780136807292), Lewis, Bil, Berg, Daniel J., Sun Microsystems Press
-
-2.
-*Programming with POSIX Threads*
-, (ISBN-10: 0201633922 / ISBN-13: 978-0201633924), David R. Butenhof, Addison-Wesley Professional

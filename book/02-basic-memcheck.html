@@ -1,0 +1,579 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Basic Memcheck - Valgrind: A Practical Guide</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="A six-part guide to Valgrind: memcheck, cachegrind/callgrind, massif, helgrind and DRD.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="src/extra-94022b60.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-bffa2a72.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-8b1dd41b.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Valgrind: A Practical Guide</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="basic-memcheck"><a class="header" href="#basic-memcheck">Basic Memcheck</a></h1>
+<p><em>Learning how to use our tools well is a vital skill. Paul Floyd shows us how to check for memory problems.</em></p>
+<p>In the first part of this series I explained what Valgrind is. In this article, I’ll start explaining how to use it. Memcheck is the best known of the Valgrind tools. It is a runtime memory checker that validates your use of heap memory and (to a lesser extent) stack memory.</p>
+<p>Memcheck detects the following kinds of errors</p>
+<ol>
+<li>Illegal read/write</li>
+<li>Use of uninitialized memory</li>
+<li>Invalid system call parameters</li>
+<li>Illegal frees</li>
+<li>Source/destination overlap</li>
+<li>Memory leaks</li>
+</ol>
+<p>Some other memory checking tools have snappier TLA names for the errors that they detect. Some people would like to be able to prioritize the types of errors. I’d say that in general all of these errors can cause either incorrect operation of an application or crashes. Generally the 1st and 4th items on the list are the most likely causes of crashes, but don’t take that as advice to neglect the other four types. Figure 1 summarises the six error types.</p>
+<figure class="figure">
+<img src="images/02-basic-memcheck-1.svg" alt="Grid of six boxes listing memcheck&#39;s error types: invalid read/write, uninitialised value, bad syscall parameters, illegal frees, source and destination overlap, and memory leaks.">
+<figcaption><span class="fig-title">Figure 1: What memcheck detects</span>
+The six classes of error that memcheck can report at run time, with a short example of each.</figcaption>
+</figure>
+<h2 id="general-advice"><a class="header" href="#general-advice">General advice</a></h2>
+<p>Don’t overdo the options. The default options are good for most situations. Some of the options will add significantly to the already high overhead. If you discover a fault and the default output is not enough for you to pin down the error, then consider adding more options. Personally I use memcheck in two ways. Firstly in automatic regression tests each weekend. All of the results get distilled into a single summary. Secondly ‘interactively’ in a shell, and in this mode I tend to turn up the options.</p>
+<p>All of the examples that follow use trivial examples. In real world defects, the locations of the fault, the declaration, the allocation, the initialization and the free may all be far apart.</p>
+<h2 id="illegal-readwrite-errors"><a class="header" href="#illegal-readwrite-errors">Illegal read/write errors</a></h2>
+<p>Illegal read/write errors correspond to reads or writes to addresses that do not belong to any valid address.</p>
+<p>The example in Listing 1 shows reading beyond the end of an array.</p>
+<pre><code>// abrw.cpp
+#include &lt;iostream&gt;
+
+void f(int *p2)
+{
+  int i1 = p2[10]; // write beyond the end of p1
+  std::cout &lt;&lt; "Hello\n";
+}
+
+int main()
+{
+  int *p1 = new int[10];
+  f(p1);
+  delete [] p1;
+}
+			
+</code></pre>
+<p><em>Listing 1</em></p>
+<p>Compiling this and running it under memcheck will generate the output shown in Figure 2.</p>
+<pre><code>==85258== Invalid read of size 4
+==85258== at 0x400AA4: f(int*) (abrw.cpp:5)
+==85258== by 0x400B5E: main (abrw.cpp:12)
+==85258== Address 0x1c90068 is 0 bytes after a block of size 40 alloc'd
+==85258== at 0x1006BB7: operator new[](unsigned long) (in /usr/local/lib/valgrind/vgpreload_memcheck-amd64-freebsd.so)
+==85258== by 0x400B51: main (abrw.cpp:11)
+			
+</code></pre>
+<p><em>Figure 2</em></p>
+<p>If that had been a long long or a long on a 64 bit platform, then it would have been an <code>Invalid read of size 8</code>.</p>
+<h2 id="use-of-uninitialized-memory"><a class="header" href="#use-of-uninitialized-memory">Use of uninitialized memory</a></h2>
+<p>You’ll get this sort of error if you read memory before assigning any value to it. For instance, if you malloc an array then read an element from it. Valgrind also propagates the state of initialization through assignments and will only trigger an error if the execution outcome could be affected by the uninitialized state of the memory. This means that harmless errors do not generate any messages (good news) but also it means that the site where memcheck says the error occurs could be far from where the uninitialized memory was allocated.</p>
+<p>Listing 2 shows an example of this. I’ve deliberately made the error propagate through three variables in function <code>f()</code> to illustrate that no error is generated until the <code>if()</code> condition is reached.</p>
+<pre><code>// uninit.cpp
+#include &lt;iostream&gt;
+
+void f(long *p2)
+{
+  long l1 = p2[10]; // read beyond end of p1
+
+  long l2 = l1;     // propagates
+
+  long l3 = l2;     // propagate again
+
+  if (l3)           // uninitialized read
+
+  {
+    std::cout &lt;&lt; "Hello\n";
+  }
+}
+
+int main()
+{
+  long *p1 = new long[10];
+  f(p1);
+  delete [] p1;
+}
+			
+</code></pre>
+<p><em>Listing 2</em></p>
+<p>This will result in the output shown in Figure 3.</p>
+<pre><code>==93289== Invalid read of size 8
+==93289== at 0x400AA4: f(long*) (uninit.cpp:5)
+==93289== by 0x400B7E: main (uninit.cpp:17)
+==93289== Address 0x1c90090 is 0 bytes after a block of size 80 alloc'd
+==93289== at 0x1006BB7: operator new[](unsigned long) (in /usr/local/lib/valgrind/vgpreload_memcheck-amd64-freebsd.so)
+==93289== by 0x400B71: main (uninit.cpp:16)
+			
+</code></pre>
+<p><em>Figure 3</em></p>
+<p>If the error is in a stack variable rather than in a heap variable, you get a bit less information (see Listing 3).</p>
+<pre><code>// uninit2.cpp
+#include &lt;iostream&gt;
+
+void f(long l)
+{
+  long lb = l;
+  long lc = lb;
+  long ld = lc;
+  if (lc)
+  {
+    std::cout &lt;&lt; "Hello\n";
+  }
+}
+
+int main()
+{
+  long la; // uninitialized local scalar
+
+  f(la);
+}
+			
+</code></pre>
+<p><em>Listing 3</em></p>
+<p>This gives just the output in Figure 4a.</p>
+<pre><code>==4164== Conditional jump or move depends on uninitialised value(s)
+==4164==    at 0x4009E9: f(long) (uninit2.cpp:8)
+==4164==    by 0x400A10: main (uninit2.cpp:17)    by 0x400B71: main (uninit.cpp:16)
+			
+</code></pre>
+<p><em>Figure 4a</em></p>
+<p>Use <code>--memcheck:track- origins=yes</code> for more info, but this will increase the Valgrind overhead. Adding this option gives the output in Figure 4b.</p>
+<pre><code>==4455== Conditional jump or move depends on uninitialised value(s)
+==4455==    at 0x4009E9: f(long) (uninit2.cpp:8)
+==4455==    by 0x400A10: main (uninit2.cpp:17)
+==4455==  Uninitialised value was created by a stack allocation
+==4455==    at 0x400A00: main (uninit2.cpp:14)
+			
+</code></pre>
+<p><em>Figure 4b</em></p>
+<p>OK, so it narrows the search down to <code>main()</code>, but it doesn’t tell us the name of the variable or the line (the file and line numbers in the output are where teh functions start, not where the problem is).</p>
+<h2 id="invalid-system-call-parameters"><a class="header" href="#invalid-system-call-parameters">Invalid system call parameters</a></h2>
+<p>Listing 4 is a <code>std::fwrite</code> of memory that is not initialized.</p>
+<pre><code>// syscall.cpp
+#include &lt;cstdio&gt;
+
+const std::size_t intArraySize = 3;
+
+int main()
+{
+   std::FILE *f = std::fopen("output.dat", "w");
+   if (f)
+   {
+      int *intArray = new int[intArraySize];
+      std::size_t bytesWritten = 0U;
+      intArray[0] = 1;
+      // intArray[1] not initialized
+      intArray[2] = 3;
+      bytesWritten = std::fwrite(intArray,
+         sizeof(int), intArraySize, f);
+      // omit check
+      std::fclose(f);
+      delete [] intArray;
+   }
+}
+			
+</code></pre>
+<p><em>Listing 4</em></p>
+<p>This will generate the output shown in Figure 5a.</p>
+<pre><code>==468== Syscall param write(buf) points to uninitialised byte(s)
+==468==    at 0x148C82: write$NOCANCEL (in /usr/lib/libSystem.B.dylib)
+==468==    by 0x148BFC: _swrite (in /usr/lib/libSystem.B.dylib)
+==468==    by 0x148B41: __sflush (in /usr/lib/libSystem.B.dylib)
+==468==    by 0x14859A: fclose (in /usr/lib/libSystem.B.dylib)
+==468==    by 0x100000EB6: main (syscall.cpp:16)
+==468==  Address 0x100004134 is 4 bytes inside a block of size 4,096 alloc'd
+==468==    at 0xD6D9: malloc (vg_replace_malloc.c:266)
+==468==    by 0x1489ED: __smakebuf (in /usr/lib/libSystem.B.dylib)
+==468==    by 0x148959: __swsetup (in /usr/lib/libSystem.B.dylib)
+==468==    by 0x10ABC8: __sfvwrite (in /usr/lib/libSystem.B.dylib)
+==468==    by 0x15C3C4: fwrite (in /usr/lib/libSystem.B.dylib)
+==468==    by 0x100000EA9: main (syscall.cpp:14)
+			
+</code></pre>
+<p><em>Figure 5a</em></p>
+<p>Look carefully at the log in Figure 5a and you will see that the error occurs when the file is closed, not when the call to <code>std::fwrite</code> is performed. This is because the output is cached. And this can be quite pernicious. If I add a call to <code>std::setvbuf(f, 0, _IONBF, 0);</code> after the <code>std::fopen</code>, then the log that I get as shown in Figure 5b.</p>
+<pre><code>==534== Syscall param write(buf) points to uninitialised byte(s)
+==534==    at 0x148C82: write$NOCANCEL (in /usr/lib/libSystem.B.dylib)
+==534==    by 0x148BFC: _swrite (in /usr/lib/libSystem.B.dylib)
+==534==    by 0x10AC16: __sfvwrite (in /usr/lib/libSystem.B.dylib)
+==534==    by 0x15C3C4: fwrite (in /usr/lib/libSystem.B.dylib)
+==534==    by 0x100000E97: main (syscall.cpp:15)
+==534==  Address 0x1000040e4 is 4 bytes inside a block of size 12 alloc'd
+==534==    at 0xD6D9: malloc (vg_replace_malloc.c:266)
+==534==    by 0x64F04: operator new(unsigned long) (in /usr/lib/libstdc++.6.0.9.dylib)
+==534==    by 0x64F96: operator new[](unsigned long) (in /usr/lib/libstdc++.6.0.9.dylib)
+==534==    by 0x100000E5E: main (syscall.cpp:11)
+			
+</code></pre>
+<p><em>Figure 5b</em></p>
+<p>With an unbuffered stream, you see the error immediately rather than when the buffer is flushed.</p>
+<h2 id="illegal-frees"><a class="header" href="#illegal-frees">Illegal frees</a></h2>
+<p>An example of this is freeing stack memory (Listing 5). This one is a bit of a no-brainer, the compiler complains about the code and I get a nice core dump if I run the application.</p>
+<pre><code>// ifree.cpp
+void func()
+{
+  int stackArray[10];
+  delete stackArray; // not even array delete
+
+}
+
+int main()
+{
+  func();
+}
+			
+</code></pre>
+<p><em>Listing 5</em></p>
+<p>The corresponding output is in Figure 6.</p>
+<pre><code>==72595== Invalid free() / delete / delete[]
+==72595==    at 0x1004DDC: operator delete(void*) (in /usr/local/lib/valgrind/vgpreload_memcheck-amd64-freebsd.so)
+==72595==    by 0x400680: func() (ifree.cpp:4)
+==72595==    by 0x400698: main (ifree.cpp:9)
+==72595==  Address 0x7ff000240 is on thread 1's stack
+			
+</code></pre>
+<p><em>Figure 6</em></p>
+<p>Let’s try a somewhat more likely error, using the wrong <code>delete</code> (see Listing 6).</p>
+<pre><code>// ifree2.cpp
+void func()
+{
+  int *heapArray = new int[10];
+  delete heapArray; // not even array delete
+
+}
+
+int main()
+{
+  func();
+}
+			
+</code></pre>
+<p><em>Listing 6</em></p>
+<p>The corresponding output is in Figure 7. Here, memcheck correctly identified that there was an incorrect delete, but it doesn’t go as far as saying that the memory was allocated with array new but deleted with scalar delete.</p>
+<pre><code>==72950== Mismatched free() / delete / delete []
+==72950==    at 0x1004DDC: operator delete(void*) (in /usr/local/lib/valgrind/vgpreload_memcheck-amd64-freebsd.so)
+==72950==    by 0x4006DE: func() (ifree2.cpp:4)
+==72950==    by 0x4006F8: main (ifree2.cpp:9)
+==72950==  Address 0x1c8f040 is 0 bytes inside a block of size 40 alloc'd
+==72950==    at 0x1005BB7: operator new[](unsigned long) (in /usr/local/lib/valgrind/vgpreload_memcheck-amd64-freebsd.so)
+==72950==    by 0x4006D1: func() (ifree2.cpp:3)
+==72950==    by 0x4006F8: main (ifree2.cpp:9)
+			
+</code></pre>
+<p><em>Figure 7</em></p>
+<h2 id="sourcedestination-overlap"><a class="header" href="#sourcedestination-overlap">Source/destination overlap</a></h2>
+<p>The usual example of this is a <code>std::strcpy</code> where the source and destination point within the same char array (Listing 7).</p>
+<pre><code>// overlap.cpp
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+   char *str = new char[100];
+   std::sprintf(str, "Hello, world!");
+   std::strcpy(str, str+2);
+   std::cout &lt;&lt; "str " &lt;&lt; str &lt;&lt; "\n";
+   delete [] str;
+}
+			
+</code></pre>
+<p><em>Listing 7</em></p>
+<p>Valgrind’s output is shown in Figure 8.</p>
+<pre><code>==74324== Source and destination overlap in strcpy(0x1c90040, 0x1c90042)
+==74324==    at 0x1009A61: strcpy (in /usr/local/lib/valgrind/vgpreload_memcheck-amd64-freebsd.so)
+==74324==    by 0x400BE9: main (overlap.cpp:8)
+			
+</code></pre>
+<p><em>Figure 8</em></p>
+<p>The standard solution to this sort of problem is to use <code>std::memmove</code> instead of <code>std::strcpy</code> or <code>std::memcpy</code>.</p>
+<h2 id="memory-leaks"><a class="header" href="#memory-leaks">Memory leaks</a></h2>
+<p>This is the largest of the memcheck error types. Memcheck can detect 3 different types of ‘leak’. The definite leak, where the pointer has gone out of scope and the memory is leaked. Next there are possible leaks. This is where there are no longer pointers to the start of the allocated memory, but there are still pointers within the allocated memory. Finally there is still-in-use memory, where both the memory and the pointer to it still exist.</p>
+<p>If you use a memory manager (e.g., a pool allocator), then this can complicate leak detection. For instance, if your application has a pool allocator that news blocks of 100MBytes, uses an overloaded operator new that uses this pool, optionally does some overloaded deletes, and then when it terminates deletes all of the pool blocks, memcheck won’t be able to detect any leaks, even though your application may be leaking your pool memory in the sense that it wasn’t deleted and made available for reuse before the pool was deleted. Furthermore, if you are using an allocator that allocates blocks that are handled as <code>{length:memory[:guard]}</code>, so that the pointer obtained by new is adjusted after setting the length, then you’re likely to get possible leaks detected rather than definite leaks.</p>
+<p>There are two things that you can do in this case. One is to have a special build, where you compile with a macro like <code>-DDEFAULT_NEW</code> which disables the memory allocator and uses the standard allocators. Obviously having two sets of code is not ideal, and this will be a maintenance overhead. The alternative is to include the valgrind.h header and use the Valgrind <code>MEMPOOL</code> macros. More on that in a later article.</p>
+<p>A very short example of this in Listing 8.</p>
+<pre><code>// leak.cpp
+int main()
+{
+   int *leak = new int(42);
+}
+			
+</code></pre>
+<p><em>Listing 8</em></p>
+<p>Valgrind’s output for this is in Figure 9.</p>
+<pre><code>==76314== 4 bytes in 1 blocks are definitely lost in loss record 1 of 1
+==76314==    at 0x1005F79: operator new(unsigned long) (in /usr/local/lib/valgrind/vgpreload_memcheck-amd64-freebsd.so)
+==76314==    by 0x400681: main (leak.cpp:3)
+			
+</code></pre>
+<p><em>Figure 9</em></p>
+<h2 id="suppressing-errors"><a class="header" href="#suppressing-errors">Suppressing errors</a></h2>
+<p>Memcheck will use a default suppression file that was generated on the machine where Valgrind was built. This will suppress ‘well known’ (and hopefully harmless) errors in libc and X11. You can also use user-defined suppression files with the option:</p>
+<p><code>-- memcheck:suppressions=&lt;suppression file&gt;</code></p>
+<p>This can be used more than once. I would advise that you do this only for harmless errors or errors in third party libraries that you can’t fix. As a rule, you’re better off fixing your errors than hiding them in a suppression file.</p>
+<p>You can use <code>--memcheck:gen- suppressions=all</code> to generate suppression stacks in output log file, which look like this</p>
+<pre><code>{
+   &lt;insert_a_suppression_name_here&gt;
+   Memcheck:Leak
+   fun:_Znwm
+   fun:main
+}
+</code></pre>
+<p>The opening and closing braces delimit the error callstack. The first line is intended for use as a comment. I would recommend that you change this and try to make it something unique. If you use <code>valgrind -v</code>, then in the summary, Valgrind will list all of the suppressions that it used with their comments. This can be used to see which of your suppressions are being used, which allows you to clean out your suppressions files from time to time.</p>
+<p>The second line gives the type of error.</p>
+<p>The third to last lines are the callstack. Each line has one of the following forms</p>
+<ul>
+<li><code>fun</code>
+: function name for unstripped functions.</li>
+<li><code>obj</code>
+: name of library for stripped functions.</li>
+<li><code>…</code>
+: wildcard for any depth. This can be useful for recursive functions that would otherwise need N different suppressions for N possible depths of recursion.</li>
+</ul>
+<p>You can use <code>*</code> wildcard to make suppressions more generic. For instance, if you want to use the same suppression files on both 32bit and 64bit Linux, then instead of having two separate suppressions for each platform, one with <code>/opt/mypkg/lib</code> and the other with <code>/opt/mypkg/lib64</code>, you could have just one suppression with <code>/opt/mypkg/lib*</code>.</p>
+<p>You may want to reduce the amount of callstack that appears in the suppression. This can reduce the number of suppressions that you need (which is OK if they are all the same issue). Don’t overdo it though, you don’t want to suppress genuine errors.</p>
+<h2 id="errors-that-memcheck-does-not-detect"><a class="header" href="#errors-that-memcheck-does-not-detect">Errors that memcheck does not detect</a></h2>
+<p>Lastly but not least, there are a few types of memory errors that memcheck does not detect.</p>
+<p>Reading or writing beyond arrays that are global or on the stack, for instance</p>
+<pre><code>  int x[10]; 
+  // local, global or static
+
+  x[10] = 1;
+</code></pre>
+<p>Try using exp-sgcheck for this sort of error.</p>
+<p>Now that we’ve covered the basics of memcheck, in the next article we’ll look at more advanced techniques.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="01-introduction.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="03-advanced-memcheck.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="01-introduction.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="03-advanced-memcheck.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+        <!-- Livereload script (if served using the cli tool) -->
+        <script>
+            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
+            const socket = new WebSocket(wsAddress);
+            socket.onmessage = function (event) {
+                if (event.data === "reload") {
+                    socket.close();
+                    location.reload();
+                }
+            };
+
+            window.onbeforeunload = function() {
+                socket.close();
+            }
+        </script>
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

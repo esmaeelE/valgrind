@@ -8,3 +8,4 @@
 - [Cachegrind and Callgrind](04-cachegrind-callgrind.md)
 - [Massif](05-massif.md)
 - [Helgrind and DRD](06-helgrind-and-drd.md)
+- [References](07-references.md)
